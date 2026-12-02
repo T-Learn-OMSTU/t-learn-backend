@@ -1,13 +1,12 @@
-package ru.tlearn.mail.sender
+package ru.tlearn.integration.mail.impl
 
 import org.springframework.mail.javamail.JavaMailSender
 import org.springframework.mail.javamail.MimeMessageHelper
-import org.springframework.stereotype.Component
-import ru.tlearn.mail.config.MailProperties
-import ru.tlearn.mail.model.MailMessage
+import ru.tlearn.configuration.properties.MailProperties
+import ru.tlearn.integration.mail.MailSender
+import ru.tlearn.integration.mail.model.MailMessage
 
-@Component
-class JavaMailMailSender(
+class MailSenderImpl(
     private val javaMailSender: JavaMailSender,
     private val mailProperties: MailProperties,
 ) : MailSender {

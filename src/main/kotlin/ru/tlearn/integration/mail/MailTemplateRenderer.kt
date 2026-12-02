@@ -1,4 +1,4 @@
-package ru.tlearn.mail.template
+package ru.tlearn.integration.mail
 
 interface MailTemplateRenderer {
     fun render(

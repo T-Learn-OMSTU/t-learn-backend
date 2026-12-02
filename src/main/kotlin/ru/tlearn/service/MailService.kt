@@ -1,4 +1,4 @@
-package ru.tlearn.mail.service
+package ru.tlearn.service
 
 import kotlin.time.Duration
 

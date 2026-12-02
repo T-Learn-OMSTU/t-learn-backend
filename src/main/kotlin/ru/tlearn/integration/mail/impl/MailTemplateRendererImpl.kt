@@ -1,11 +1,10 @@
-package ru.tlearn.mail.template
+package ru.tlearn.integration.mail.impl
 
-import org.springframework.stereotype.Component
 import org.thymeleaf.context.Context
 import org.thymeleaf.spring6.SpringTemplateEngine
+import ru.tlearn.integration.mail.MailTemplateRenderer
 
-@Component
-class ThymeleafMailTemplateRenderer(
+class MailTemplateRendererImpl(
     private val templateEngine: SpringTemplateEngine,
 ) : MailTemplateRenderer {
     override fun render(

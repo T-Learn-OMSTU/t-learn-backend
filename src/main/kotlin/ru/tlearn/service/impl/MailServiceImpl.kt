@@ -1,13 +1,12 @@
-package ru.tlearn.mail.service
+package ru.tlearn.service.impl
 
-import org.springframework.stereotype.Service
-import ru.tlearn.mail.model.MailMessage
-import ru.tlearn.mail.sender.MailSender
-import ru.tlearn.mail.template.MailTemplateRenderer
+import ru.tlearn.integration.mail.MailSender
+import ru.tlearn.integration.mail.MailTemplateRenderer
+import ru.tlearn.integration.mail.model.MailMessage
+import ru.tlearn.service.MailService
 import kotlin.time.Duration
 
-@Service
-class DefaultMailService(
+class MailServiceImpl(
     private val mailSender: MailSender,
     private val templateRenderer: MailTemplateRenderer,
 ) : MailService {

@@ -1,4 +1,4 @@
-package ru.tlearn.mail.model
+package ru.tlearn.integration.mail.model
 
 data class MailMessage(
     val to: String,
