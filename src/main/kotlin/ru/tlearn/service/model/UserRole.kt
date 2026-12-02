@@ -1,3 +1,3 @@
-package ru.tlearn.user.model
+package ru.tlearn.service.model
 
 enum class UserRole { USER, MODERATOR, ADMIN }

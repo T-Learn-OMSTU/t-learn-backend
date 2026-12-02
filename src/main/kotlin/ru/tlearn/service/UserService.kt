@@ -1,6 +1,6 @@
-package ru.tlearn.user.service
+package ru.tlearn.service
 
-import ru.tlearn.user.model.User
+import ru.tlearn.service.model.User
 
 interface UserService {
     fun findOrCreateByEmail(email: String): User
