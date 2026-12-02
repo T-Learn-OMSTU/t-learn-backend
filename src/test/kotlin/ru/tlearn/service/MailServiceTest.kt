@@ -1,8 +1,9 @@
-package ru.tlearn.mail.service
+package ru.tlearn.service
 
-import ru.tlearn.mail.model.MailMessage
-import ru.tlearn.mail.sender.MailSender
-import ru.tlearn.mail.template.MailTemplateRenderer
+import ru.tlearn.integration.mail.MailSender
+import ru.tlearn.integration.mail.MailTemplateRenderer
+import ru.tlearn.integration.mail.model.MailMessage
+import ru.tlearn.service.impl.MailServiceImpl
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -10,10 +11,10 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-class DefaultMailServiceTest {
+class MailServiceTest {
     private val mailSender = CapturingMailSender()
     private val templateRenderer = CapturingTemplateRenderer()
-    private val service = DefaultMailService(mailSender, templateRenderer)
+    private val service = MailServiceImpl(mailSender, templateRenderer)
 
     @Test
     fun `sends otp with formatted expiration`() {
