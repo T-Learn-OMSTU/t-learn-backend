@@ -26,4 +26,7 @@ spring:
           connectiontimeout: 5000
           timeout: 5000
           writetimeout: 5000
-
+  otp:
+    secret: ${OTP_HMAC_SECRET}
+    code-ttl: ${OTP_CODE_TTL}
+    retry-after: ${OTP_RETRY_AFTER}

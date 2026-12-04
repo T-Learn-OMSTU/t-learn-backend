@@ -15,6 +15,9 @@ services:
       MAIL_USERNAME: ${MAIL_USERNAME}
       MAIL_PASSWORD: ${MAIL_PASSWORD}
       MAIL_FROM: ${MAIL_FROM}
+      OTP_HMAC_SECRET: ${OTP_HMAC_SECRET}
+      OTP_CODE_TTL: ${OTP_CODE_TTL}
+      OTP_RETRY_AFTER: ${OTP_RETRY_AFTER}
     depends_on:
       postgres:
         condition: service_healthy
