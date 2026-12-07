@@ -1,6 +1,15 @@
 package ru.tlearn.service
 
 import org.junit.jupiter.api.Test
+import org.mockito.kotlin.any
+import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.doThrow
+import org.mockito.kotlin.eq
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
+import org.mockito.kotlin.verify
+import org.mockito.kotlin.verifyNoInteractions
+import org.mockito.kotlin.whenever
 import ru.tlearn.dal.AuthDal
 import ru.tlearn.service.impl.AuthServiceImpl
 import ru.tlearn.service.model.OtpRateLimitExceededException
@@ -10,13 +19,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
 import kotlin.test.assertSame
-import kotlin.test.assertTrue
 
 class AuthServiceTest {
-    private val authDal = CapturingAuthDal()
-    private val mailService = CapturingMailService()
-    private val otpGenerator = StubOtpGenerator(CODE)
-    private val hasher = StubHasher()
+    private val authDal = mock<AuthDal>()
+    private val mailService = mock<MailService>()
+    private val otpGenerator = mock<OtpGenerator>()
+    private val hasher = mock<Hasher>()
 
     private val codeTtl = Duration.ofMinutes(5)
     private val retryAfter = Duration.ofSeconds(60)
@@ -39,104 +47,138 @@ class AuthServiceTest {
 
     @Test
     fun `returns request metadata and passes request id to dal`() {
+        stubGeneratedCode()
+
         val result = authService.sendOtp(EMAIL, IP)
 
         assertEquals(codeTtl.toSeconds().toInt(), result.expiresIn)
         assertEquals(retryAfter.toSeconds().toInt(), result.retryAfter)
-
-        val permit = authDal.permits.single()
-        assertEquals(result.requestId, permit.requestId)
-        assertEquals(EMAIL, permit.email)
-        assertEquals(IP, permit.ip)
-        assertEquals(retryAfter, permit.retryAfter)
-        assertEquals(rateWindow, permit.rateWindow)
-        assertEquals(maxSendsPerEmail, permit.maxSendsPerEmail)
-        assertEquals(maxSendsPerIp, permit.maxSendsPerIp)
-
-        val otp = authDal.otps.single()
-        assertEquals(result.requestId, otp.requestId)
-        assertEquals(EMAIL, otp.email)
-        assertEquals(CODE_HASH, otp.hash)
-        assertEquals(codeTtl, otp.codeTtl)
-
-        val sent = mailService.sent.single()
-        assertEquals(EMAIL, sent.email)
-        assertEquals(CODE, sent.code)
-        assertEquals(codeTtl, sent.expirationTime)
-
-        assertTrue(authDal.cleanups.isEmpty())
+        verify(authDal).acquireSendPermit(
+            eq(result.requestId),
+            eq(EMAIL),
+            eq(IP),
+            eq(retryAfter),
+            eq(rateWindow),
+            eq(maxSendsPerEmail),
+            eq(maxSendsPerIp),
+        )
+        verify(authDal).createOrReplaceOtp(
+            eq(result.requestId),
+            eq(EMAIL),
+            eq(CODE_HASH),
+            eq(codeTtl),
+        )
+        verify(mailService).sendOtp(EMAIL, CODE, codeTtl)
+        verify(authDal, never()).cleanupFailedSend(any(), any())
     }
 
     @Test
     fun `normalizes email before storage and delivery`() {
-        authService.sendOtp("  User@Example.COM  ", IP)
+        stubGeneratedCode()
 
-        assertEquals(EMAIL, authDal.permits.single().email)
-        assertEquals(EMAIL, authDal.otps.single().email)
-        assertEquals(EMAIL, mailService.sent.single().email)
+        val result = authService.sendOtp("  User@Example.COM  ", IP)
+
+        verify(authDal).acquireSendPermit(
+            eq(result.requestId),
+            eq(EMAIL),
+            eq(IP),
+            eq(retryAfter),
+            eq(rateWindow),
+            eq(maxSendsPerEmail),
+            eq(maxSendsPerIp),
+        )
+        verify(authDal).createOrReplaceOtp(
+            eq(result.requestId),
+            eq(EMAIL),
+            eq(CODE_HASH),
+            eq(codeTtl),
+        )
+        verify(mailService).sendOtp(EMAIL, CODE, codeTtl)
     }
 
     @Test
     fun `stores code hash and sends original code`() {
+        stubGeneratedCode()
+
         authService.sendOtp(EMAIL, IP)
 
-        assertEquals(listOf(CODE), hasher.hashedValues)
+        val storedHash = argumentCaptor<String>()
+        verify(authDal).createOrReplaceOtp(
+            any(),
+            eq(EMAIL),
+            storedHash.capture(),
+            eq(codeTtl),
+        )
 
-        val otp = authDal.otps.single()
-        assertEquals(CODE_HASH, otp.hash)
-        assertNotEquals(CODE, otp.hash)
-
-        assertEquals(CODE, mailService.sent.single().code)
+        assertEquals(CODE_HASH, storedHash.firstValue)
+        assertNotEquals(CODE, storedHash.firstValue)
+        verify(mailService).sendOtp(EMAIL, CODE, codeTtl)
     }
 
     @Test
     fun `propagates rate limit without generating or sending code`() {
         val exception = OtpRateLimitExceededException("Too many requests")
-        authDal.permitError = exception
+        doThrow(exception)
+            .whenever(authDal)
+            .acquireSendPermit(
+                any(),
+                any(),
+                any(),
+                any(),
+                any(),
+                any(),
+                any(),
+            )
 
         val thrown = assertFailsWith<OtpRateLimitExceededException> { authService.sendOtp(EMAIL, IP) }
 
         assertSame(exception, thrown)
-        assertEquals(0, otpGenerator.calls)
-        assertTrue(hasher.hashedValues.isEmpty())
-        assertTrue(authDal.otps.isEmpty())
-        assertTrue(mailService.sent.isEmpty())
-        assertTrue(authDal.cleanups.isEmpty())
+        verifyNoInteractions(otpGenerator, hasher, mailService)
+        verify(authDal, never()).createOrReplaceOtp(any(), any(), any(), any())
+        verify(authDal, never()).cleanupFailedSend(any(), any())
     }
 
     @Test
     fun `cleans up when otp storage fails`() {
+        stubGeneratedCode()
         val exception = IllegalStateException("redis is down")
-        authDal.createError = exception
+        doThrow(exception)
+            .whenever(authDal)
+            .createOrReplaceOtp(
+                any(),
+                any(),
+                any(),
+                any(),
+            )
 
         val thrown = assertFailsWith<IllegalStateException> { authService.sendOtp("  User@Example.COM  ", IP) }
 
         assertSame(exception, thrown)
-        val cleanup = authDal.cleanups.single()
-        assertEquals(authDal.permits.single().requestId, cleanup.requestId)
-        assertEquals(EMAIL, cleanup.email)
-        assertTrue(mailService.sent.isEmpty())
+        val requestId = captureRequestIdFromOtpCreation()
+        verify(authDal).cleanupFailedSend(requestId, EMAIL)
+        verifyNoInteractions(mailService)
     }
 
     @Test
     fun `cleans up when email delivery fails`() {
+        stubGeneratedCode()
         val exception = IllegalStateException("smtp is down")
-        mailService.error = exception
+        doThrow(exception).whenever(mailService).sendOtp(EMAIL, CODE, codeTtl)
 
         val thrown = assertFailsWith<IllegalStateException> { authService.sendOtp(EMAIL, IP) }
 
         assertSame(exception, thrown)
-        val cleanup = authDal.cleanups.single()
-        assertEquals(authDal.otps.single().requestId, cleanup.requestId)
-        assertEquals(EMAIL, cleanup.email)
+        val requestId = captureRequestIdFromOtpCreation()
+        verify(authDal).cleanupFailedSend(requestId, EMAIL)
     }
 
     @Test
     fun `keeps original exception when cleanup also fails`() {
+        stubGeneratedCode()
         val sendException = IllegalStateException("smtp is down")
         val cleanupException = IllegalStateException("cleanup failed")
-        mailService.error = sendException
-        authDal.cleanupError = cleanupException
+        doThrow(sendException).whenever(mailService).sendOtp(EMAIL, CODE, codeTtl)
+        doThrow(cleanupException).whenever(authDal).cleanupFailedSend(any(), any())
 
         val thrown = assertFailsWith<IllegalStateException> { authService.sendOtp(EMAIL, IP) }
 
@@ -144,114 +186,21 @@ class AuthServiceTest {
         assertEquals(listOf(cleanupException), thrown.suppressed.toList())
     }
 
-    private data class PermitCall(
-        val requestId: UUID,
-        val email: String,
-        val ip: String,
-        val retryAfter: Duration,
-        val rateWindow: Duration,
-        val maxSendsPerEmail: Int,
-        val maxSendsPerIp: Int,
-    )
-
-    private data class OtpCall(
-        val requestId: UUID,
-        val email: String,
-        val hash: String,
-        val codeTtl: Duration,
-    )
-
-    private data class CleanupCall(
-        val requestId: UUID,
-        val email: String,
-    )
-
-    private data class SentOtp(
-        val email: String,
-        val code: String,
-        val expirationTime: Duration,
-    )
-
-    private class CapturingAuthDal : AuthDal {
-        var permitError: RuntimeException? = null
-        var createError: RuntimeException? = null
-        var cleanupError: RuntimeException? = null
-
-        val permits = mutableListOf<PermitCall>()
-        val otps = mutableListOf<OtpCall>()
-        val cleanups = mutableListOf<CleanupCall>()
-
-        override fun acquireSendPermit(
-            requestId: UUID,
-            email: String,
-            ip: String,
-            retryAfter: Duration,
-            rateWindow: Duration,
-            maxSendsPerEmail: Int,
-            maxSendsPerIp: Int,
-        ) {
-            permitError?.let { throw it }
-            permits += PermitCall(requestId, email, ip, retryAfter, rateWindow, maxSendsPerEmail, maxSendsPerIp)
-        }
-
-        override fun createOrReplaceOtp(
-            requestId: UUID,
-            email: String,
-            hash: String,
-            codeTtl: Duration,
-        ) {
-            createError?.let { throw it }
-            otps += OtpCall(requestId, email, hash, codeTtl)
-        }
-
-        override fun cleanupFailedSend(
-            requestId: UUID,
-            email: String,
-        ) {
-            cleanupError?.let { throw it }
-            cleanups += CleanupCall(requestId, email)
-        }
+    private fun stubGeneratedCode() {
+        whenever(otpGenerator.generate()).thenReturn(CODE)
+        whenever(hasher.hmacHash(CODE)).thenReturn(CODE_HASH)
     }
 
-    private class CapturingMailService : MailService {
-        var error: RuntimeException? = null
+    private fun captureRequestIdFromOtpCreation(): UUID {
+        val requestId = argumentCaptor<UUID>()
+        verify(authDal).createOrReplaceOtp(
+            requestId.capture(),
+            eq(EMAIL),
+            eq(CODE_HASH),
+            eq(codeTtl),
+        )
 
-        val sent = mutableListOf<SentOtp>()
-
-        override fun sendOtp(
-            email: String,
-            code: String,
-            expirationTime: Duration,
-        ) {
-            error?.let { throw it }
-            sent += SentOtp(email, code, expirationTime)
-        }
-    }
-
-    private class StubOtpGenerator(
-        private val code: String,
-    ) : OtpGenerator {
-        var calls = 0
-            private set
-
-        override fun generate(): String {
-            calls++
-            return code
-        }
-    }
-
-    private class StubHasher : Hasher {
-        val hashedValues = mutableListOf<String>()
-
-        override fun hmacHash(s: String): String {
-            hashedValues += s
-            return CODE_HASH
-        }
-
-        override fun hmacEquals(
-            s: String,
-            expectedHash: String,
-        ): Boolean = false
+        return requestId.firstValue
     }
 
     private companion object {
