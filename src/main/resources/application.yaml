@@ -6,6 +6,10 @@ spring:
     username: ${DB_USER:postgres}
     password: ${DB_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
   flyway:
     enabled: true
     locations: classpath:db/migration
@@ -26,7 +30,11 @@ spring:
           connectiontimeout: 5000
           timeout: 5000
           writetimeout: 5000
-  otp:
-    secret: ${OTP_HMAC_SECRET}
-    code-ttl: ${OTP_CODE_TTL}
-    retry-after: ${OTP_RETRY_AFTER}
+
+otp:
+  secret: ${OTP_HMAC_SECRET}
+  code-ttl: ${OTP_CODE_TTL}
+  retry-after: ${OTP_RETRY_AFTER}
+  rate-window: ${OTP_RATE_WINDOW}
+  max-sends-per-email: ${OTP_MAX_SENDS_PER_EMAIL}
+  max-sends-per-ip: ${OTP_MAX_SENDS_PER_IP}

@@ -18,8 +18,15 @@ services:
       OTP_HMAC_SECRET: ${OTP_HMAC_SECRET}
       OTP_CODE_TTL: ${OTP_CODE_TTL}
       OTP_RETRY_AFTER: ${OTP_RETRY_AFTER}
+      OTP_RATE_WINDOW: ${OTP_RATE_WINDOW}
+      OTP_MAX_SENDS_PER_EMAIL: ${OTP_MAX_SENDS_PER_EMAIL}
+      OTP_MAX_SENDS_PER_IP: ${OTP_MAX_SENDS_PER_IP}
+      REDIS_HOST: redis
+      REDIS_PORT: ${REDIS_PORT:-6379}
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     restart: unless-stopped
 
@@ -39,6 +46,17 @@ services:
     restart: unless-stopped
     volumes:
       - db-data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
 
 volumes:
   db-data:

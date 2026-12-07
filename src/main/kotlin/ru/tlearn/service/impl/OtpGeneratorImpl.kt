@@ -6,7 +6,5 @@ import java.security.SecureRandom
 class OtpGeneratorImpl : OtpGenerator {
     private val random = SecureRandom()
 
-    override fun generate(): String {
-        return random.nextInt(1_000_000).toString().padStart(6, '0')
-    }
+    override fun generate(): String = random.nextInt(1_000_000).toString().padStart(6, '0')
 }

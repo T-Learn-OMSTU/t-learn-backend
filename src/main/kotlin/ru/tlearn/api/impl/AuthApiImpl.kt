@@ -1,5 +1,6 @@
 package ru.tlearn.api.impl
 
+import jakarta.servlet.http.HttpServletRequest
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.RestController
 import ru.tlearn.api.AuthApi
@@ -11,18 +12,11 @@ import ru.tlearn.service.AuthService
 
 @RestController
 class AuthApiImpl(
-    private val authService: AuthService
+    private val authService: AuthService,
+    private val httpRequest: HttpServletRequest,
 ) : AuthApi {
-   /*
-    override fun logout(): ResponseEntity<Unit> {
-        authService.logout()
-
-        return ResponseEntity.noContent().build()
-    }
-    */
-
     override fun sendOtp(sendOtpRequest: SendOtpRequest): ResponseEntity<SendOtpResponse> {
-        val result = authService.sendOtp(mapRequestToService(sendOtpRequest))
+        val result = authService.sendOtp(mapRequestToService(sendOtpRequest), httpRequest.remoteAddr)
 
         return ResponseEntity.ok(mapServiceToResponse(result))
     }

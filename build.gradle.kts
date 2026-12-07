@@ -11,6 +11,7 @@ plugins {
 
 buildscript {
     repositories {
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         mavenCentral()
     }
     dependencies {
@@ -28,11 +29,8 @@ java {
     }
 }
 
-repositories {
-    mavenCentral()
-}
-
 dependencies {
+    implementation("org.springframework.boot:spring-boot-starter-data-redis")
     implementation("org.springframework.boot:spring-boot-starter-thymeleaf")
     implementation("org.springframework.boot:spring-boot-starter-mail")
     implementation("org.springframework.boot:spring-boot-starter-flyway")
@@ -183,4 +181,5 @@ tasks.named("compileKotlin") {
 
 tasks.named("runKtlintCheckOverMainSourceSet") {
     dependsOn("jooqCodegen")
+    dependsOn("openApiGenerate")
 }
