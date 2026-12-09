@@ -12,7 +12,13 @@ import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
 import ru.tlearn.dal.AuthDal
 import ru.tlearn.service.impl.AuthServiceImpl
-import ru.tlearn.service.model.OtpRateLimitExceededException
+import ru.tlearn.service.model.OtpExpiredException
+import ru.tlearn.service.model.OtpInvalidException
+import ru.tlearn.service.model.OtpSendRateLimitExceededException
+import ru.tlearn.service.model.OtpVerifyRateLimitExceededException
+import ru.tlearn.service.model.User
+import ru.tlearn.service.model.UserRole
+import ru.tlearn.service.model.VerifyParams
 import java.time.Duration
 import java.util.UUID
 import kotlin.test.assertEquals
@@ -23,7 +29,8 @@ import kotlin.test.assertSame
 class AuthServiceTest {
     private val authDal = mock<AuthDal>()
     private val mailService = mock<MailService>()
-    private val otpGenerator = mock<TokenGenerator>()
+    private val userService = mock<UserService>()
+    private val tokenGenerator = mock<TokenGenerator>()
     private val hasher = mock<Hasher>()
 
     private val codeTtl = Duration.ofMinutes(5)
@@ -31,18 +38,25 @@ class AuthServiceTest {
     private val rateWindow = Duration.ofHours(1)
     private val maxSendsPerEmail = 5
     private val maxSendsPerIp = 20
+    private val sessionTtl = Duration.ofDays(30)
+    private val attemptsTtl = Duration.ofMinutes(15)
+    private val maxAttempts = 5
 
     private val authService =
         AuthServiceImpl(
             authDal = authDal,
             mailService = mailService,
-            otpGenerator = otpGenerator,
+            userService = userService,
+            tokenGenerator = tokenGenerator,
             hasher = hasher,
             codeTtl = codeTtl,
             retryAfter = retryAfter,
             rateWindow = rateWindow,
             maxSendsPerEmail = maxSendsPerEmail,
             maxSendsPerIp = maxSendsPerIp,
+            sessionTtl = sessionTtl,
+            attemptsTtl = attemptsTtl,
+            maxAttempts = maxAttempts,
         )
 
     @Test
@@ -117,7 +131,7 @@ class AuthServiceTest {
 
     @Test
     fun `propagates rate limit without generating or sending code`() {
-        val exception = OtpRateLimitExceededException("Too many requests")
+        val exception = OtpSendRateLimitExceededException("Too many requests")
         doThrow(exception)
             .whenever(authDal)
             .acquireSendPermit(
@@ -130,10 +144,10 @@ class AuthServiceTest {
                 any(),
             )
 
-        val thrown = assertFailsWith<OtpRateLimitExceededException> { authService.sendOtp(EMAIL, IP) }
+        val thrown = assertFailsWith<OtpSendRateLimitExceededException> { authService.sendOtp(EMAIL, IP) }
 
         assertSame(exception, thrown)
-        verifyNoInteractions(otpGenerator, hasher, mailService)
+        verifyNoInteractions(userService, tokenGenerator, hasher, mailService)
         verify(authDal, never()).createOrReplaceOtp(any(), any(), any(), any())
         verify(authDal, never()).cleanupFailedSend(any(), any())
     }
@@ -186,9 +200,97 @@ class AuthServiceTest {
         assertEquals(listOf(cleanupException), thrown.suppressed.toList())
     }
 
-    private fun stubGeneratedCode() {
-        whenever(otpGenerator.generateOtp()).thenReturn(CODE)
+    @Test
+    fun `verify consumes otp and creates session with hashed token`() {
+        stubVerifySuccess()
+
+        val result = authService.verify(VerifyParams(REQUEST_ID, CODE))
+
+        assertEquals(TOKEN, result.accessToken)
+        assertEquals(sessionTtl.toSeconds().toInt(), result.expiresIn)
+        assertEquals("Bearer", result.tokenType)
+        verify(hasher).hmacHash(CODE)
+        verify(hasher).hmacHash(TOKEN)
+        verify(authDal).consumeOtp(REQUEST_ID, CODE_HASH, attemptsTtl, maxAttempts)
+        verify(userService).findOrCreateByEmail(EMAIL)
+        verify(tokenGenerator).generateOpaque()
+        verify(authDal).createSession(USER_ID, TOKEN_HASH, sessionTtl)
+    }
+
+    @Test
+    fun `verify does not create user or session when otp is invalid`() {
         whenever(hasher.hmacHash(CODE)).thenReturn(CODE_HASH)
+        whenever(authDal.consumeOtp(REQUEST_ID, CODE_HASH, attemptsTtl, maxAttempts))
+            .thenThrow(OtpInvalidException("Invalid code"))
+
+        assertFailsWith<OtpInvalidException> {
+            authService.verify(VerifyParams(REQUEST_ID, CODE))
+        }
+
+        verifyNoInteractions(userService, tokenGenerator)
+        verify(authDal, never()).createSession(any(), any(), any())
+    }
+
+    @Test
+    fun `verify propagates expired otp`() {
+        whenever(hasher.hmacHash(CODE)).thenReturn(CODE_HASH)
+        whenever(authDal.consumeOtp(REQUEST_ID, CODE_HASH, attemptsTtl, maxAttempts))
+            .thenThrow(OtpExpiredException("Expired"))
+
+        assertFailsWith<OtpExpiredException> {
+            authService.verify(VerifyParams(REQUEST_ID, CODE))
+        }
+
+        verifyNoInteractions(userService, tokenGenerator)
+        verify(authDal, never()).createSession(any(), any(), any())
+    }
+
+    @Test
+    fun `verify propagates too many attempts`() {
+        whenever(hasher.hmacHash(CODE)).thenReturn(CODE_HASH)
+        whenever(authDal.consumeOtp(REQUEST_ID, CODE_HASH, attemptsTtl, maxAttempts))
+            .thenThrow(OtpVerifyRateLimitExceededException("Too many attempts"))
+
+        assertFailsWith<OtpVerifyRateLimitExceededException> {
+            authService.verify(VerifyParams(REQUEST_ID, CODE))
+        }
+
+        verifyNoInteractions(userService, tokenGenerator)
+        verify(authDal, never()).createSession(any(), any(), any())
+    }
+
+    @Test
+    fun `rejects attempts ttl shorter than code ttl`() {
+        assertFailsWith<IllegalArgumentException> {
+            AuthServiceImpl(
+                authDal = authDal,
+                mailService = mailService,
+                userService = userService,
+                tokenGenerator = tokenGenerator,
+                hasher = hasher,
+                codeTtl = codeTtl,
+                retryAfter = retryAfter,
+                rateWindow = rateWindow,
+                maxSendsPerEmail = maxSendsPerEmail,
+                maxSendsPerIp = maxSendsPerIp,
+                sessionTtl = sessionTtl,
+                attemptsTtl = codeTtl.minusSeconds(1),
+                maxAttempts = maxAttempts,
+            )
+        }
+    }
+
+    private fun stubGeneratedCode() {
+        whenever(tokenGenerator.generateOtp()).thenReturn(CODE)
+        whenever(hasher.hmacHash(CODE)).thenReturn(CODE_HASH)
+    }
+
+    private fun stubVerifySuccess() {
+        whenever(hasher.hmacHash(CODE)).thenReturn(CODE_HASH)
+        whenever(hasher.hmacHash(TOKEN)).thenReturn(TOKEN_HASH)
+        whenever(authDal.consumeOtp(REQUEST_ID, CODE_HASH, attemptsTtl, maxAttempts)).thenReturn(EMAIL)
+        whenever(userService.findOrCreateByEmail(EMAIL)).thenReturn(User(USER_ID, EMAIL, UserRole.USER, 1))
+        whenever(tokenGenerator.generateOpaque()).thenReturn(TOKEN)
     }
 
     private fun captureRequestIdFromOtpCreation(): UUID {
@@ -208,5 +310,10 @@ class AuthServiceTest {
         const val IP = "203.0.113.7"
         const val CODE = "123456"
         const val CODE_HASH = "hashed-code"
+        const val TOKEN = "opaque-token"
+        const val TOKEN_HASH = "hashed-token"
+        const val USER_ID = 7
+
+        val REQUEST_ID: UUID = UUID.fromString("3fa85f64-5717-4562-b3fc-2c963f66afa6")
     }
 }

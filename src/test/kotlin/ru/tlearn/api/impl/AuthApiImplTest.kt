@@ -9,9 +9,13 @@ import org.mockito.Mockito.`when`
 import org.springframework.http.HttpStatus
 import ru.tlearn.api.model.SendOtpRequest
 import ru.tlearn.api.model.SendOtpResponse
+import ru.tlearn.api.model.VerifyRequest
+import ru.tlearn.api.model.VerifyResponse
 import ru.tlearn.service.AuthService
-import ru.tlearn.service.model.OtpRateLimitExceededException
+import ru.tlearn.service.model.OtpSendRateLimitExceededException
 import ru.tlearn.service.model.SendOtpResult
+import ru.tlearn.service.model.VerifyParams
+import ru.tlearn.service.model.VerifyResult
 import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -38,18 +42,40 @@ class AuthApiImplTest {
 
     @Test
     fun `propagates service exception`() {
-        val exception = OtpRateLimitExceededException("Too many requests")
+        val exception = OtpSendRateLimitExceededException("Too many requests")
         `when`(httpRequest.remoteAddr).thenReturn(IP)
         doThrow(exception).`when`(authService).sendOtp(EMAIL, IP)
 
-        val thrown = assertFailsWith<OtpRateLimitExceededException> { api.sendOtp(SendOtpRequest(EMAIL)) }
+        val thrown = assertFailsWith<OtpSendRateLimitExceededException> { api.sendOtp(SendOtpRequest(EMAIL)) }
 
         assertSame(exception, thrown)
+    }
+
+    @Test
+    fun `verifies otp and returns no-store token response`() {
+        val result = VerifyResult(accessToken = TOKEN, expiresIn = 3600, tokenType = "Bearer")
+        `when`(authService.verify(VerifyParams(REQUEST_ID, CODE))).thenReturn(result)
+
+        val response = api.verifyOtp(VerifyRequest(REQUEST_ID, CODE))
+
+        assertEquals(HttpStatus.OK, response.statusCode)
+        assertEquals(
+            VerifyResponse(
+                accessToken = TOKEN,
+                tokenType = VerifyResponse.TokenType.Bearer,
+                expiresIn = 3600,
+            ),
+            response.body,
+        )
+        assertEquals("no-store", response.headers.cacheControl)
+        verify(authService).verify(VerifyParams(REQUEST_ID, CODE))
     }
 
     private companion object {
         const val EMAIL = "user@example.com"
         const val IP = "203.0.113.7"
+        const val CODE = "123456"
+        const val TOKEN = "opaque-token"
 
         val REQUEST_ID: UUID = UUID.fromString("3fa85f64-5717-4562-b3fc-2c963f66afa6")
     }
