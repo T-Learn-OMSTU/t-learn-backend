@@ -9,4 +9,7 @@ data class OtpProperties(
     val rateWindow: Duration,
     val maxSendsPerEmail: Int,
     val maxSendsPerIp: Int,
+    val tokenTtl: Duration,
+    val attemptsTtl: Duration,
+    val maxAttempts: Int,
 )

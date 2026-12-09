@@ -25,8 +25,20 @@ class AuthServiceImpl(
     val maxSendsPerIp: Int,
     val sessionTtl: Duration,
     val attemptsTtl: Duration,
-    val maxAttempts: Int
+    val maxAttempts: Int,
 ) : AuthService {
+    init {
+        requirePositive(codeTtl, "codeTtl")
+        requirePositive(retryAfter, "retryAfter")
+        requirePositive(rateWindow, "rateWindow")
+        require(maxSendsPerEmail > 0) { "maxSendsPerEmail must be positive" }
+        require(maxSendsPerIp > 0) { "maxSendsPerIp must be positive" }
+        requirePositive(sessionTtl, "sessionTtl")
+        requirePositive(attemptsTtl, "attemptsTtl")
+        require(maxAttempts > 0) { "maxAttempts must be positive" }
+        require(attemptsTtl >= codeTtl) { "attemptsTtl must be greater than or equal to codeTtl" }
+    }
+
     override fun sendOtp(
         email: String,
         ip: String,
@@ -73,8 +85,14 @@ class AuthServiceImpl(
             expiresIn = sessionTtl.toSeconds().toInt(),
             tokenType = "Bearer",
         )
-
     }
 
     private fun String.normalizeEmail(): String = this.trim().lowercase()
+
+    private fun requirePositive(
+        duration: Duration,
+        name: String,
+    ) {
+        require(!duration.isZero && !duration.isNegative) { "$name must be positive" }
+    }
 }

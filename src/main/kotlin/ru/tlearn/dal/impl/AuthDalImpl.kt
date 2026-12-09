@@ -2,17 +2,20 @@ package ru.tlearn.dal.impl
 
 import ru.tlearn.dal.AuthDal
 import ru.tlearn.dao.AuthDao
+import ru.tlearn.dao.SessionStore
 import ru.tlearn.dao.model.OtpConsumeResult
 import ru.tlearn.dao.model.OtpEntity
 import ru.tlearn.dao.model.OtpSendPermitStatus
 import ru.tlearn.service.model.OtpExpiredException
 import ru.tlearn.service.model.OtpInvalidException
-import ru.tlearn.service.model.OtpRateLimitExceededException
+import ru.tlearn.service.model.OtpSendRateLimitExceededException
+import ru.tlearn.service.model.OtpVerifyRateLimitExceededException
 import java.time.Duration
 import java.util.UUID
 
 class AuthDalImpl(
     private val authDao: AuthDao,
+    private val sessionStore: SessionStore,
 ) : AuthDal {
     override fun acquireSendPermit(
         requestId: UUID,
@@ -38,14 +41,14 @@ class AuthDalImpl(
             OtpSendPermitStatus.ALLOWED -> Unit
 
             OtpSendPermitStatus.RETRY_AFTER ->
-                throw OtpRateLimitExceededException(
+                throw OtpSendRateLimitExceededException(
                     "Try later",
                 )
 
             OtpSendPermitStatus.EMAIL_RATE_LIMIT_EXCEEDED,
             OtpSendPermitStatus.IP_RATE_LIMIT_EXCEEDED,
             ->
-                throw OtpRateLimitExceededException(
+                throw OtpSendRateLimitExceededException(
                     "Too many requests",
                 )
         }
@@ -79,15 +82,24 @@ class AuthDalImpl(
         requestId: UUID,
         codeHash: String,
         attemptsTtl: Duration,
-        maxAttempts: Int
+        maxAttempts: Int,
     ): String {
-        val email = when (val result = authDao.consumeOtp(requestId, codeHash, attemptsTtl, maxAttempts)) {
-            is OtpConsumeResult.Success -> result.email
-            OtpConsumeResult.Invalid -> throw OtpInvalidException("Invalid code")
-            OtpConsumeResult.TooManyAttempts -> throw OtpRateLimitExceededException("Rate limit exceeded")
-            OtpConsumeResult.Expired -> throw OtpExpiredException("Expired")
-        }
+        val email =
+            when (val result = authDao.consumeOtp(requestId, codeHash, attemptsTtl, maxAttempts)) {
+                is OtpConsumeResult.Success -> result.email
+                OtpConsumeResult.Invalid -> throw OtpInvalidException("Invalid code")
+                OtpConsumeResult.TooManyAttempts -> throw OtpVerifyRateLimitExceededException("Rate limit exceeded")
+                OtpConsumeResult.Expired -> throw OtpExpiredException("Expired")
+            }
 
         return email
+    }
+
+    override fun createSession(
+        userId: Int,
+        tokenHash: String,
+        sessionTtl: Duration,
+    ) {
+        sessionStore.createSession(userId, tokenHash, sessionTtl)
     }
 }

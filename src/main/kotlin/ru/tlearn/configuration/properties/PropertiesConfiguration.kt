@@ -20,5 +20,19 @@ class PropertiesConfiguration {
         @Value("\${otp.rate-window}") rateWindow: Duration,
         @Value("\${otp.max-sends-per-email}") maxSendsPerEmail: Int,
         @Value("\${otp.max-sends-per-ip}") maxSendsPerIp: Int,
-    ): OtpProperties = OtpProperties(secret, codeTtl, retryAfter, rateWindow, maxSendsPerEmail, maxSendsPerIp)
+        @Value("\${otp.token-ttl}") tokenTtl: Duration,
+        @Value("\${otp.attempts-ttl}") attemptsTtl: Duration,
+        @Value("\${otp.max-attempts}") maxAttempts: Int,
+    ): OtpProperties =
+        OtpProperties(
+            secret = secret,
+            codeTtl = codeTtl,
+            retryAfter = retryAfter,
+            rateWindow = rateWindow,
+            maxSendsPerEmail = maxSendsPerEmail,
+            maxSendsPerIp = maxSendsPerIp,
+            tokenTtl = tokenTtl,
+            attemptsTtl = attemptsTtl,
+            maxAttempts = maxAttempts,
+        )
 }

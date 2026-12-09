@@ -39,6 +39,7 @@ class ServiceConfiguration {
     fun authService(
         authDal: AuthDal,
         mailService: MailService,
+        userService: UserService,
         tokenGenerator: TokenGenerator,
         hasher: Hasher,
         otpProperties: OtpProperties,
@@ -46,6 +47,7 @@ class ServiceConfiguration {
         AuthServiceImpl(
             authDal = authDal,
             mailService = mailService,
+            userService = userService,
             tokenGenerator = tokenGenerator,
             hasher = hasher,
             codeTtl = otpProperties.codeTtl,
@@ -53,5 +55,8 @@ class ServiceConfiguration {
             rateWindow = otpProperties.rateWindow,
             maxSendsPerEmail = otpProperties.maxSendsPerEmail,
             maxSendsPerIp = otpProperties.maxSendsPerIp,
+            sessionTtl = otpProperties.tokenTtl,
+            attemptsTtl = otpProperties.attemptsTtl,
+            maxAttempts = otpProperties.maxAttempts,
         )
 }

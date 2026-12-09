@@ -1,5 +1,5 @@
 package ru.tlearn.service.model
 
-class OtpRateLimitExceededException(
+class OtpSendRateLimitExceededException(
     message: String,
 ) : RuntimeException(message)

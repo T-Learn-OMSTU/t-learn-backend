@@ -5,6 +5,7 @@ import org.springframework.data.redis.core.script.DefaultRedisScript
 import ru.tlearn.dao.AuthDao
 import ru.tlearn.dao.OtpKeys
 import ru.tlearn.dao.OtpQueries
+import ru.tlearn.dao.SessionStore
 import ru.tlearn.dao.model.OtpConsumeResult
 import ru.tlearn.dao.model.OtpEntity
 import ru.tlearn.dao.model.OtpSendPermitStatus
@@ -13,7 +14,34 @@ import java.util.UUID
 
 class OtpRedisDaoImpl(
     private val redis: StringRedisTemplate,
-) : AuthDao {
+) : AuthDao,
+    SessionStore {
+    private companion object {
+        val ACQUIRE_SEND_PERMIT_SCRIPT =
+            DefaultRedisScript(
+                OtpQueries.ACQUIRE_SEND_PERMIT_SCRIPT.trimIndent(),
+                Long::class.java,
+            )
+
+        val CREATE_OR_REPLACE_OTP_SCRIPT =
+            DefaultRedisScript(
+                OtpQueries.CREATE_OR_REPLACE_OTP_SCRIPT.trimIndent(),
+                Long::class.java,
+            )
+
+        val CLEANUP_FAILED_SEND_SCRIPT =
+            DefaultRedisScript(
+                OtpQueries.CLEANUP_FAILED_SEND_SCRIPT.trimIndent(),
+                Long::class.java,
+            )
+
+        val CONSUME_OTP_SCRIPT =
+            DefaultRedisScript(
+                OtpQueries.CONSUME_OTP_SCRIPT.trimIndent(),
+                List::class.java,
+            )
+    }
+
     override fun acquireSendPermit(
         requestId: UUID,
         email: String,
@@ -25,7 +53,7 @@ class OtpRedisDaoImpl(
     ): OtpSendPermitStatus {
         val result =
             redis.execute(
-                DefaultRedisScript(OtpQueries.ACQUIRE_SEND_PERMIT_SCRIPT.trimIndent(), Long::class.java),
+                ACQUIRE_SEND_PERMIT_SCRIPT,
                 listOf(
                     OtpKeys.retryKey(email),
                     OtpKeys.emailRateKey(email),
@@ -52,7 +80,7 @@ class OtpRedisDaoImpl(
         ttl: Duration,
     ) {
         redis.execute(
-            DefaultRedisScript(OtpQueries.CREATE_OR_REPLACE_OTP_SCRIPT.trimIndent(), Long::class.java),
+            CREATE_OR_REPLACE_OTP_SCRIPT,
             listOf(
                 OtpKeys.currentKey(entity.email),
                 OtpKeys.requestKey(entity.requestId),
@@ -61,6 +89,8 @@ class OtpRedisDaoImpl(
             entity.email,
             entity.codeHash,
             ttl.toMillis().toString(),
+            OtpKeys.REQUEST_PREFIX,
+            OtpKeys.ATTEMPTS_PREFIX,
         )
     }
 
@@ -69,7 +99,7 @@ class OtpRedisDaoImpl(
         email: String,
     ) {
         redis.execute(
-            DefaultRedisScript(OtpQueries.CLEANUP_FAILED_SEND_SCRIPT.trimIndent(), Long::class.java),
+            CLEANUP_FAILED_SEND_SCRIPT,
             listOf(
                 OtpKeys.requestKey(requestId),
                 OtpKeys.attemptsKey(requestId),
@@ -101,26 +131,41 @@ class OtpRedisDaoImpl(
         requestId: UUID,
         codeHash: String,
         attemptsTtl: Duration,
-        maxAttempts: Int
+        maxAttempts: Int,
     ): OtpConsumeResult {
-        val result = redis.execute(
-            DefaultRedisScript(OtpQueries.CONSUME_OTP_SCRIPT.trimIndent(), List::class.java),
-            listOf(
-                OtpKeys.requestKey(requestId),
-                OtpKeys.attemptsKey(requestId),
-            ),
-            requestId.toString(),
-            codeHash,
-            maxAttempts.toString(),
-            attemptsTtl.toMillis().toString(),
-        ) ?: return OtpConsumeResult.Expired
+        val result =
+            redis.execute(
+                CONSUME_OTP_SCRIPT,
+                listOf(
+                    OtpKeys.requestKey(requestId),
+                    OtpKeys.attemptsKey(requestId),
+                ),
+                requestId.toString(),
+                codeHash,
+                maxAttempts.toString(),
+                attemptsTtl.toMillis().toString(),
+                OtpKeys.CURRENT_PREFIX,
+                OtpKeys.RETRY_PREFIX,
+            ) ?: return OtpConsumeResult.Expired
 
         return when (result[0]) {
-            "SUCCESS"           -> OtpConsumeResult.Success(email = result[1] as String)
-            "INVALID"           -> OtpConsumeResult.Invalid
-            "EXPIRED"           -> OtpConsumeResult.Expired
+            "SUCCESS" -> OtpConsumeResult.Success(email = result[1] as String)
+            "INVALID" -> OtpConsumeResult.Invalid
+            "EXPIRED" -> OtpConsumeResult.Expired
             "TOO_MANY_ATTEMPTS" -> OtpConsumeResult.TooManyAttempts
-            else                -> error("Unknown consumeOtp status: ${result[0]}")
+            else -> error("Unknown consumeOtp status: ${result[0]}")
         }
+    }
+
+    override fun createSession(
+        userId: Int,
+        tokenHash: String,
+        sessionTtl: Duration,
+    ) {
+        redis.opsForValue().set(
+            OtpKeys.sessionKey(tokenHash),
+            userId.toString(),
+            sessionTtl,
+        )
     }
 }

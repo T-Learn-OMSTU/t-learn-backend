@@ -1,7 +1,6 @@
 package ru.tlearn.service.impl
 
 import ru.tlearn.service.Hasher
-import java.security.MessageDigest
 import java.util.Base64
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec

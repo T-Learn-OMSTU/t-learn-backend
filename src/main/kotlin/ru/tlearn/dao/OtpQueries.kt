@@ -43,8 +43,8 @@ object OtpQueries {
         if oldRequestId and oldRequestId ~= ARGV[1] then
             redis.call(
                 'DEL',
-                'otp:req:' .. oldRequestId,
-                'otp:attempts:' .. oldRequestId
+                ARGV[5] .. oldRequestId,
+                ARGV[6] .. oldRequestId
             )
         end
 
@@ -92,31 +92,31 @@ object OtpQueries {
         if not stored then
             return {'EXPIRED'}
         end
-        
+
         local attempts = tonumber(redis.call('GET', KEYS[2]) or '0')
         if attempts >= tonumber(ARGV[3]) then
             return {'TOO_MANY_ATTEMPTS'}
         end
-        
+
         redis.call('INCR', KEYS[2])
         if redis.call('PTTL', KEYS[2]) == -1 then
             redis.call('PEXPIRE', KEYS[2], tonumber(ARGV[4]))
         end
-        
+
         if stored ~= ARGV[2] then
             return {'INVALID'}
         end
-        
+
         redis.call('DEL', KEYS[1])
         redis.call('DEL', KEYS[2])
-        
-        if redis.call('GET', 'otp:current:' .. email) == ARGV[1] then
-            redis.call('DEL', 'otp:current:' .. email)
+
+        if redis.call('GET', ARGV[5] .. email) == ARGV[1] then
+            redis.call('DEL', ARGV[5] .. email)
         end
-        if redis.call('GET', 'otp:retry:' .. email) == ARGV[1] then
-            redis.call('DEL', 'otp:retry:' .. email)
+        if redis.call('GET', ARGV[6] .. email) == ARGV[1] then
+            redis.call('DEL', ARGV[6] .. email)
         end
-        
+
         return {'SUCCESS', email}
         """
 }

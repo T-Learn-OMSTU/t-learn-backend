@@ -2,6 +2,7 @@ package ru.tlearn.api.handler
 
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
@@ -26,4 +27,15 @@ class ValidationExceptionHandler {
                 ),
             )
     }
+
+    @ExceptionHandler(HttpMessageNotReadableException::class)
+    fun handleUnreadable(exception: HttpMessageNotReadableException): ResponseEntity<Error> =
+        ResponseEntity
+            .status(HttpStatus.BAD_REQUEST)
+            .body(
+                Error(
+                    code = "VALIDATION_ERROR",
+                    message = "Malformed request body",
+                ),
+            )
 }

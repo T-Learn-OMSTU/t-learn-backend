@@ -30,7 +30,7 @@ interface AuthDal {
         requestId: UUID,
         codeHash: String,
         attemptsTtl: Duration,
-        maxAttempts: Int
+        maxAttempts: Int,
     ): String
 
     fun createSession(

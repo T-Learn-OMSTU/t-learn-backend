@@ -1,6 +1,7 @@
 package ru.tlearn.api.impl
 
 import jakarta.servlet.http.HttpServletRequest
+import org.springframework.http.CacheControl
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.RestController
 import ru.tlearn.api.AuthApi
@@ -28,6 +29,9 @@ class AuthApiImpl(
     override fun verifyOtp(verifyRequest: VerifyRequest): ResponseEntity<VerifyResponse> {
         val result = authService.verify(mapVerifyRequestToService(verifyRequest))
 
-        return ResponseEntity.ok(mapVerifyServiceToResponse(result))
+        return ResponseEntity
+            .ok()
+            .cacheControl(CacheControl.noStore())
+            .body(mapVerifyServiceToResponse(result))
     }
 }

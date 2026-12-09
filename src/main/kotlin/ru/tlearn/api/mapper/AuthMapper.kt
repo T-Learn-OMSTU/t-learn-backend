@@ -21,16 +21,15 @@ object AuthMapper {
     fun mapVerifyRequestToService(verifyOtpRequest: VerifyRequest): VerifyParams =
         VerifyParams(
             requestId = verifyOtpRequest.requestId,
-            code = verifyOtpRequest.code
+            code = verifyOtpRequest.code,
         )
 
     fun mapVerifyServiceToResponse(verifyResult: VerifyResult): VerifyResponse =
         VerifyResponse(
             accessToken = verifyResult.accessToken,
             expiresIn = verifyResult.expiresIn,
-            tokenType = mapStringToTokenType(verifyResult.tokenType)
+            tokenType = mapStringToTokenType(verifyResult.tokenType),
         )
 
-    fun mapStringToTokenType(tokenType: String): VerifyResponse.TokenType =
-        VerifyResponse.TokenType.valueOf(tokenType)
+    fun mapStringToTokenType(tokenType: String): VerifyResponse.TokenType = VerifyResponse.TokenType.valueOf(tokenType)
 }
