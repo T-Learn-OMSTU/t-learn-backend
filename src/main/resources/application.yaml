@@ -38,3 +38,7 @@ otp:
   rate-window: ${OTP_RATE_WINDOW}
   max-sends-per-email: ${OTP_MAX_SENDS_PER_EMAIL}
   max-sends-per-ip: ${OTP_MAX_SENDS_PER_IP}
+  token-ttl: ${OTP_TOKEN_TTL}
+  max-attempts: ${OTP_MAX_ATTEMPTS}
+  attempts-ttl: ${OTP_ATTEMPTS_TTL}
+

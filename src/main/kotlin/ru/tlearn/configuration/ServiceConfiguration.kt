@@ -10,12 +10,12 @@ import ru.tlearn.integration.mail.MailTemplateRenderer
 import ru.tlearn.service.AuthService
 import ru.tlearn.service.Hasher
 import ru.tlearn.service.MailService
-import ru.tlearn.service.OtpGenerator
+import ru.tlearn.service.TokenGenerator
 import ru.tlearn.service.UserService
 import ru.tlearn.service.impl.AuthServiceImpl
 import ru.tlearn.service.impl.HmacHasherImpl
 import ru.tlearn.service.impl.MailServiceImpl
-import ru.tlearn.service.impl.OtpGeneratorImpl
+import ru.tlearn.service.impl.TokenGeneratorImpl
 import ru.tlearn.service.impl.UserServiceImpl
 
 @Configuration
@@ -30,7 +30,7 @@ class ServiceConfiguration {
     ): MailService = MailServiceImpl(mailSender, templateRenderer)
 
     @Bean
-    fun otpGenerator(): OtpGenerator = OtpGeneratorImpl()
+    fun tokenGenerator(): TokenGenerator = TokenGeneratorImpl()
 
     @Bean
     fun hasher(otpProperties: OtpProperties): Hasher = HmacHasherImpl(otpProperties.secret)
@@ -39,14 +39,14 @@ class ServiceConfiguration {
     fun authService(
         authDal: AuthDal,
         mailService: MailService,
-        otpGenerator: OtpGenerator,
+        tokenGenerator: TokenGenerator,
         hasher: Hasher,
         otpProperties: OtpProperties,
     ): AuthService =
         AuthServiceImpl(
             authDal = authDal,
             mailService = mailService,
-            otpGenerator = otpGenerator,
+            tokenGenerator = tokenGenerator,
             hasher = hasher,
             codeTtl = otpProperties.codeTtl,
             retryAfter = otpProperties.retryAfter,

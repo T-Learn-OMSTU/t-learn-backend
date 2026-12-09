@@ -2,8 +2,11 @@ package ru.tlearn.dal.impl
 
 import ru.tlearn.dal.AuthDal
 import ru.tlearn.dao.AuthDao
+import ru.tlearn.dao.model.OtpConsumeResult
 import ru.tlearn.dao.model.OtpEntity
 import ru.tlearn.dao.model.OtpSendPermitStatus
+import ru.tlearn.service.model.OtpExpiredException
+import ru.tlearn.service.model.OtpInvalidException
 import ru.tlearn.service.model.OtpRateLimitExceededException
 import java.time.Duration
 import java.util.UUID
@@ -70,5 +73,21 @@ class AuthDalImpl(
         email: String,
     ) {
         authDao.cleanupFailedSend(requestId, email)
+    }
+
+    override fun consumeOtp(
+        requestId: UUID,
+        codeHash: String,
+        attemptsTtl: Duration,
+        maxAttempts: Int
+    ): String {
+        val email = when (val result = authDao.consumeOtp(requestId, codeHash, attemptsTtl, maxAttempts)) {
+            is OtpConsumeResult.Success -> result.email
+            OtpConsumeResult.Invalid -> throw OtpInvalidException("Invalid code")
+            OtpConsumeResult.TooManyAttempts -> throw OtpRateLimitExceededException("Rate limit exceeded")
+            OtpConsumeResult.Expired -> throw OtpExpiredException("Expired")
+        }
+
+        return email
     }
 }

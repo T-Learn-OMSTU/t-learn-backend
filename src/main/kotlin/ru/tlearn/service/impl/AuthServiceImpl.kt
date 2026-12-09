@@ -4,21 +4,28 @@ import ru.tlearn.dal.AuthDal
 import ru.tlearn.service.AuthService
 import ru.tlearn.service.Hasher
 import ru.tlearn.service.MailService
-import ru.tlearn.service.OtpGenerator
+import ru.tlearn.service.TokenGenerator
+import ru.tlearn.service.UserService
 import ru.tlearn.service.model.SendOtpResult
+import ru.tlearn.service.model.VerifyParams
+import ru.tlearn.service.model.VerifyResult
 import java.time.Duration
 import java.util.UUID
 
 class AuthServiceImpl(
     val authDal: AuthDal,
     val mailService: MailService,
-    val otpGenerator: OtpGenerator,
+    val userService: UserService,
+    val tokenGenerator: TokenGenerator,
     val hasher: Hasher,
     val codeTtl: Duration,
     val retryAfter: Duration,
     val rateWindow: Duration,
     val maxSendsPerEmail: Int,
     val maxSendsPerIp: Int,
+    val sessionTtl: Duration,
+    val attemptsTtl: Duration,
+    val maxAttempts: Int
 ) : AuthService {
     override fun sendOtp(
         email: String,
@@ -30,7 +37,7 @@ class AuthServiceImpl(
         authDal.acquireSendPermit(requestId, normalizedEmail, ip, retryAfter, rateWindow, maxSendsPerEmail, maxSendsPerIp)
 
         try {
-            val code = otpGenerator.generate()
+            val code = tokenGenerator.generateOtp()
             val codeHash = hasher.hmacHash(code)
 
             authDal.createOrReplaceOtp(requestId, normalizedEmail, codeHash, codeTtl)
@@ -50,6 +57,23 @@ class AuthServiceImpl(
 
             throw ex
         }
+    }
+
+    override fun verify(verifyParams: VerifyParams): VerifyResult {
+        val codeHash = hasher.hmacHash(verifyParams.code)
+
+        val email = authDal.consumeOtp(verifyParams.requestId, codeHash, attemptsTtl, maxAttempts)
+
+        val user = userService.findOrCreateByEmail(email)
+        val token = tokenGenerator.generateOpaque()
+        authDal.createSession(user.id, hasher.hmacHash(token), sessionTtl)
+
+        return VerifyResult(
+            accessToken = token,
+            expiresIn = sessionTtl.toSeconds().toInt(),
+            tokenType = "Bearer",
+        )
+
     }
 
     private fun String.normalizeEmail(): String = this.trim().lowercase()

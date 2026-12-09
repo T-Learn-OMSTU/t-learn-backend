@@ -23,7 +23,7 @@ import kotlin.test.assertSame
 class AuthServiceTest {
     private val authDal = mock<AuthDal>()
     private val mailService = mock<MailService>()
-    private val otpGenerator = mock<OtpGenerator>()
+    private val otpGenerator = mock<TokenGenerator>()
     private val hasher = mock<Hasher>()
 
     private val codeTtl = Duration.ofMinutes(5)
@@ -187,7 +187,7 @@ class AuthServiceTest {
     }
 
     private fun stubGeneratedCode() {
-        whenever(otpGenerator.generate()).thenReturn(CODE)
+        whenever(otpGenerator.generateOtp()).thenReturn(CODE)
         whenever(hasher.hmacHash(CODE)).thenReturn(CODE_HASH)
     }
 

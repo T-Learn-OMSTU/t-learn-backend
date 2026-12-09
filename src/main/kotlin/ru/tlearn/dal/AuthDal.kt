@@ -18,11 +18,24 @@ interface AuthDal {
         requestId: UUID,
         email: String,
         hash: String,
-        codeTtl: java.time.Duration,
+        codeTtl: Duration,
     )
 
     fun cleanupFailedSend(
         requestId: UUID,
         email: String,
+    )
+
+    fun consumeOtp(
+        requestId: UUID,
+        codeHash: String,
+        attemptsTtl: Duration,
+        maxAttempts: Int
+    ): String
+
+    fun createSession(
+        userId: Int,
+        tokenHash: String,
+        sessionTtl: Duration,
     )
 }

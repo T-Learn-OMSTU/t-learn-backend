@@ -31,13 +31,4 @@ class HmacHasherImpl(
 
         return Base64.getEncoder().encodeToString(hash)
     }
-
-    override fun hmacEquals(
-        s: String,
-        expectedHash: String,
-    ): Boolean =
-        MessageDigest.isEqual(
-            hmacHash(s).toByteArray(Charsets.UTF_8),
-            expectedHash.toByteArray(Charsets.UTF_8),
-        )
 }

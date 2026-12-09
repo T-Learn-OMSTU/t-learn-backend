@@ -1,5 +1,6 @@
 package ru.tlearn.dao
 
+import ru.tlearn.dao.model.OtpConsumeResult
 import ru.tlearn.dao.model.OtpEntity
 import ru.tlearn.dao.model.OtpSendPermitStatus
 import java.time.Duration
@@ -27,4 +28,6 @@ interface AuthDao {
     )
 
     fun findByRequestId(requestId: UUID): OtpEntity?
+
+    fun consumeOtp(requestId: UUID, codeHash: String, attemptsTtl: Duration, maxAttempts: Int): OtpConsumeResult
 }

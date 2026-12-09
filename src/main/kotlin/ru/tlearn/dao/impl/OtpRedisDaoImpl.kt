@@ -5,6 +5,7 @@ import org.springframework.data.redis.core.script.DefaultRedisScript
 import ru.tlearn.dao.AuthDao
 import ru.tlearn.dao.OtpKeys
 import ru.tlearn.dao.OtpQueries
+import ru.tlearn.dao.model.OtpConsumeResult
 import ru.tlearn.dao.model.OtpEntity
 import ru.tlearn.dao.model.OtpSendPermitStatus
 import java.time.Duration
@@ -94,5 +95,32 @@ class OtpRedisDaoImpl(
             email = fields.getValue("email"),
             codeHash = fields.getValue("code_hash"),
         )
+    }
+
+    override fun consumeOtp(
+        requestId: UUID,
+        codeHash: String,
+        attemptsTtl: Duration,
+        maxAttempts: Int
+    ): OtpConsumeResult {
+        val result = redis.execute(
+            DefaultRedisScript(OtpQueries.CONSUME_OTP_SCRIPT.trimIndent(), List::class.java),
+            listOf(
+                OtpKeys.requestKey(requestId),
+                OtpKeys.attemptsKey(requestId),
+            ),
+            requestId.toString(),
+            codeHash,
+            maxAttempts.toString(),
+            attemptsTtl.toMillis().toString(),
+        ) ?: return OtpConsumeResult.Expired
+
+        return when (result[0]) {
+            "SUCCESS"           -> OtpConsumeResult.Success(email = result[1] as String)
+            "INVALID"           -> OtpConsumeResult.Invalid
+            "EXPIRED"           -> OtpConsumeResult.Expired
+            "TOO_MANY_ATTEMPTS" -> OtpConsumeResult.TooManyAttempts
+            else                -> error("Unknown consumeOtp status: ${result[0]}")
+        }
     }
 }

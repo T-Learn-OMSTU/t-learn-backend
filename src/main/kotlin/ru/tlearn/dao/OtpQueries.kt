@@ -84,4 +84,39 @@ object OtpQueries {
 
         return 1
         """
+
+    const val CONSUME_OTP_SCRIPT =
+        """
+        local email  = redis.call('HGET', KEYS[1], 'email')
+        local stored = redis.call('HGET', KEYS[1], 'code_hash')
+        if not stored then
+            return {'EXPIRED'}
+        end
+        
+        local attempts = tonumber(redis.call('GET', KEYS[2]) or '0')
+        if attempts >= tonumber(ARGV[3]) then
+            return {'TOO_MANY_ATTEMPTS'}
+        end
+        
+        redis.call('INCR', KEYS[2])
+        if redis.call('PTTL', KEYS[2]) == -1 then
+            redis.call('PEXPIRE', KEYS[2], tonumber(ARGV[4]))
+        end
+        
+        if stored ~= ARGV[2] then
+            return {'INVALID'}
+        end
+        
+        redis.call('DEL', KEYS[1])
+        redis.call('DEL', KEYS[2])
+        
+        if redis.call('GET', 'otp:current:' .. email) == ARGV[1] then
+            redis.call('DEL', 'otp:current:' .. email)
+        end
+        if redis.call('GET', 'otp:retry:' .. email) == ARGV[1] then
+            redis.call('DEL', 'otp:retry:' .. email)
+        end
+        
+        return {'SUCCESS', email}
+        """
 }
