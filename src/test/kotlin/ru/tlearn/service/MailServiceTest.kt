@@ -4,12 +4,10 @@ import ru.tlearn.integration.mail.MailSender
 import ru.tlearn.integration.mail.MailTemplateRenderer
 import ru.tlearn.integration.mail.model.MailMessage
 import ru.tlearn.service.impl.MailServiceImpl
+import java.time.Duration
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
 
 class MailServiceTest {
     private val mailSender = CapturingMailSender()
@@ -18,7 +16,7 @@ class MailServiceTest {
 
     @Test
     fun `sends otp with formatted expiration`() {
-        service.sendOtp("user@example.com", "123456", 5.minutes)
+        service.sendOtp("user@example.com", "123456", Duration.ofMinutes(5))
 
         assertEquals("mail/otp", templateRenderer.template)
         assertEquals("123456", templateRenderer.variables["code"])
@@ -30,7 +28,7 @@ class MailServiceTest {
 
     @Test
     fun `formats minutes and seconds`() {
-        service.sendOtp("user@example.com", "123456", 1.minutes + 30.seconds)
+        service.sendOtp("user@example.com", "123456", Duration.ofSeconds(90))
 
         assertEquals("1 мин. 30 сек.", templateRenderer.variables["expirationTime"])
     }

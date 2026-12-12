@@ -4,7 +4,7 @@ import ru.tlearn.integration.mail.MailSender
 import ru.tlearn.integration.mail.MailTemplateRenderer
 import ru.tlearn.integration.mail.model.MailMessage
 import ru.tlearn.service.MailService
-import kotlin.time.Duration
+import java.time.Duration
 
 class MailServiceImpl(
     private val mailSender: MailSender,
@@ -15,7 +15,7 @@ class MailServiceImpl(
         code: String,
         expirationTime: Duration,
     ) {
-        require(expirationTime > Duration.ZERO) { "expirationTime must be positive" }
+        require(!expirationTime.isNegative && !expirationTime.isZero) { "expirationTime must be positive" }
 
         val html =
             templateRenderer.render(
@@ -37,7 +37,7 @@ class MailServiceImpl(
     }
 
     private fun formatDuration(duration: Duration): String {
-        val totalSeconds = duration.inWholeSeconds
+        val totalSeconds = duration.seconds
         val minutes = totalSeconds / 60
         val seconds = totalSeconds % 60
 
