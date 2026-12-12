@@ -11,4 +11,6 @@ interface AuthService {
     ): SendOtpResult
 
     fun verify(verifyParams: VerifyParams): VerifyResult
+
+    fun resolveUserId(rawToken: String): String?
 }

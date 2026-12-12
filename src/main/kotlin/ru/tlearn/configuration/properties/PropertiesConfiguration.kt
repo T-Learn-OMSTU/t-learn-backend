@@ -35,4 +35,17 @@ class PropertiesConfiguration {
             attemptsTtl = attemptsTtl,
             maxAttempts = maxAttempts,
         )
+
+    @Bean
+    fun corsProperties(
+        @Value("\${app.cors.allowed-origins:}")
+        allowedOrigins: String,
+    ): CorsProperties =
+        CorsProperties(
+            allowedOrigins =
+                allowedOrigins
+                    .split(",")
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() },
+        )
 }

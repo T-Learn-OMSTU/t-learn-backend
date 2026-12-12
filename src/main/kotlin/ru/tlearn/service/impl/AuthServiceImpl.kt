@@ -87,6 +87,12 @@ class AuthServiceImpl(
         )
     }
 
+    override fun resolveUserId(rawToken: String): String? {
+        val tokenHash = hasher.hmacHash(rawToken)
+
+        return authDal.findUserIdByTokenHash(tokenHash)
+    }
+
     private fun String.normalizeEmail(): String = this.trim().lowercase()
 
     private fun requirePositive(

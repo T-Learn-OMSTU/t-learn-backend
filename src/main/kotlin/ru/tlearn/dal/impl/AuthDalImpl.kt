@@ -102,4 +102,6 @@ class AuthDalImpl(
     ) {
         sessionStore.createSession(userId, tokenHash, sessionTtl)
     }
+
+    override fun findUserIdByTokenHash(tokenHash: String): String? = sessionStore.findByTokenHash(tokenHash)
 }

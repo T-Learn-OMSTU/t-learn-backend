@@ -41,4 +41,6 @@ otp:
   token-ttl: ${OTP_TOKEN_TTL}
   max-attempts: ${OTP_MAX_ATTEMPTS}
   attempts-ttl: ${OTP_ATTEMPTS_TTL}
-
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:}

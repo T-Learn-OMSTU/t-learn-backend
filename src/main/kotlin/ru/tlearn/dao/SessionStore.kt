@@ -8,4 +8,6 @@ interface SessionStore {
         tokenHash: String,
         sessionTtl: Duration,
     )
+
+    fun findByTokenHash(tokenHash: String): String?
 }

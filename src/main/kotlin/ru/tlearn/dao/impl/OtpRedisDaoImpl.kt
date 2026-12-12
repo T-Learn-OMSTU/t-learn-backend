@@ -168,4 +168,6 @@ class OtpRedisDaoImpl(
             sessionTtl,
         )
     }
+
+    override fun findByTokenHash(tokenHash: String): String? = redis.opsForValue().get(OtpKeys.sessionKey(tokenHash))
 }
