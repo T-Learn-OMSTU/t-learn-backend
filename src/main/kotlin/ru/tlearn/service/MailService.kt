@@ -1,6 +1,6 @@
 package ru.tlearn.service
 
-import kotlin.time.Duration
+import java.time.Duration
 
 interface MailService {
     fun sendOtp(

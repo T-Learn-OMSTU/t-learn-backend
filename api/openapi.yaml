@@ -11,12 +11,12 @@ tags:
     description: Авторизация по OTP-коду, выдача и инвалидация opaque токена
   - name: statistics
     description: Статистика обучения пользователя
-  - name: admin
-    description: Эндпоинты панели администратора
   - name: vocabulary
     description: Словари для обучения и их администрирование
   - name: learning
     description: Обучение по карточкам и прогресс повторений
+  - name: user
+    description: Администрирование пользователей
 paths:
   /api/v1/auth/send:
     $ref: './features/auth/paths/SendOtp.yaml'
@@ -42,6 +42,16 @@ paths:
     $ref: './features/vocabulary/paths/AdminVocabularyWord.yaml'
   /api/v1/admin/words/{wordId}:
     $ref: './features/vocabulary/paths/AdminWord.yaml'
+  /api/v1/vocabularies:
+    $ref: './features/vocabulary/paths/VocabularyList.yaml'
+  /api/v1/vocabularies/selected:
+    $ref: './features/vocabulary/paths/SelectedVocabulary.yaml'
+  /api/v1/admin/users:
+    $ref: './features/user/paths/AdminUsersList.yaml'
+  /api/v1/admin/users/{userId}:
+    $ref: './features/user/paths/AdminUserById.yaml'
+  /api/v1/admin/users/{userId}/role:
+    $ref: './features/user/paths/AdminUserUpdateRole.yaml'
   /api/v1/learning/cards/next:
     $ref: './features/learning/paths/LearningCardNext.yaml'
   /api/v1/learning/words/{wordId}/answer:

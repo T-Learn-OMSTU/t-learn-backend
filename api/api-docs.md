@@ -3306,6 +3306,610 @@ To perform this operation, you must be authenticated by means of one of the foll
 bearerAuth
 </aside>
 
+## getVocabularyList
+
+<a id="opIdgetVocabularyList"></a>
+
+> Code samples
+
+```shell
+# You can also use wget
+curl -X GET http://localhost:8080/api/v1/vocabularies \
+  -H 'Accept: application/json' \
+  -H 'Authorization: Bearer {access-token}'
+
+```
+
+```http
+GET http://localhost:8080/api/v1/vocabularies HTTP/1.1
+Host: localhost:8080
+Accept: application/json
+
+```
+
+```javascript
+
+const headers = {
+  'Accept':'application/json',
+  'Authorization':'Bearer {access-token}'
+};
+
+fetch('http://localhost:8080/api/v1/vocabularies',
+{
+  method: 'GET',
+
+  headers: headers
+})
+.then(function(res) {
+    return res.json();
+}).then(function(body) {
+    console.log(body);
+});
+
+```
+
+```ruby
+require 'rest-client'
+require 'json'
+
+headers = {
+  'Accept' => 'application/json',
+  'Authorization' => 'Bearer {access-token}'
+}
+
+result = RestClient.get 'http://localhost:8080/api/v1/vocabularies',
+  params: {
+  }, headers: headers
+
+p JSON.parse(result)
+
+```
+
+```python
+import requests
+headers = {
+  'Accept': 'application/json',
+  'Authorization': 'Bearer {access-token}'
+}
+
+r = requests.get('http://localhost:8080/api/v1/vocabularies', headers = headers)
+
+print(r.json())
+
+```
+
+```php
+<?php
+
+require 'vendor/autoload.php';
+
+$headers = array(
+    'Accept' => 'application/json',
+    'Authorization' => 'Bearer {access-token}',
+);
+
+$client = new \GuzzleHttp\Client();
+
+// Define array of request body.
+$request_body = array();
+
+try {
+    $response = $client->request('GET','http://localhost:8080/api/v1/vocabularies', array(
+        'headers' => $headers,
+        'json' => $request_body,
+       )
+    );
+    print_r($response->getBody()->getContents());
+ }
+ catch (\GuzzleHttp\Exception\BadResponseException $e) {
+    // handle exception or api errors.
+    print_r($e->getMessage());
+ }
+
+ // ...
+
+```
+
+```java
+URL obj = new URL("http://localhost:8080/api/v1/vocabularies");
+HttpURLConnection con = (HttpURLConnection) obj.openConnection();
+con.setRequestMethod("GET");
+int responseCode = con.getResponseCode();
+BufferedReader in = new BufferedReader(
+    new InputStreamReader(con.getInputStream()));
+String inputLine;
+StringBuffer response = new StringBuffer();
+while ((inputLine = in.readLine()) != null) {
+    response.append(inputLine);
+}
+in.close();
+System.out.println(response.toString());
+
+```
+
+```go
+package main
+
+import (
+       "bytes"
+       "net/http"
+)
+
+func main() {
+
+    headers := map[string][]string{
+        "Accept": []string{"application/json"},
+        "Authorization": []string{"Bearer {access-token}"},
+    }
+
+    data := bytes.NewBuffer([]byte{jsonReq})
+    req, err := http.NewRequest("GET", "http://localhost:8080/api/v1/vocabularies", data)
+    req.Header = headers
+
+    client := &http.Client{}
+    resp, err := client.Do(req)
+    // ...
+}
+
+```
+
+`GET /api/v1/vocabularies`
+
+*Каталог словарей*
+
+> Example responses
+
+> 200 Response
+
+```json
+[
+  {
+    "id": 1,
+    "name": "Базовый английский",
+    "wordsCount": 1500
+  }
+]
+```
+
+> 401 Response
+
+```json
+{
+  "code": "UNAUTHORIZED",
+  "message": "Требуется авторизация"
+}
+```
+
+<h3 id="getvocabularylist-responses">Responses</h3>
+
+|Status|Meaning|Description|Schema|
+|---|---|---|---|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Список словарей с метаданными|Inline|
+|401|[Unauthorized](https://tools.ietf.org/html/rfc7235#section-3.1)|Не авторизован (токен отсутствует или недействителен)|[Error](#schemaerror)|
+
+<h3 id="getvocabularylist-responseschema">Response Schema</h3>
+
+Status Code **200**
+
+|Name|Type|Required|Restrictions|Description|
+|---|---|---|---|---|
+|*anonymous*|[[VocabularySummary](#schemavocabularysummary)]|false|none|[Словарь в каталоге - набор слов для обучения]|
+|» id|integer(int64)|true|none|Идентификатор словаря|
+|» name|string|true|none|Название словаря, отображается пользователю при выборе|
+|» wordsCount|integer(int32)|true|none|Количество слов в словаре|
+
+<aside class="warning">
+To perform this operation, you must be authenticated by means of one of the following methods:
+bearerAuth
+</aside>
+
+## getSelectedVocabulary
+
+<a id="opIdgetSelectedVocabulary"></a>
+
+> Code samples
+
+```shell
+# You can also use wget
+curl -X GET http://localhost:8080/api/v1/vocabularies/selected \
+  -H 'Accept: application/json' \
+  -H 'Authorization: Bearer {access-token}'
+
+```
+
+```http
+GET http://localhost:8080/api/v1/vocabularies/selected HTTP/1.1
+Host: localhost:8080
+Accept: application/json
+
+```
+
+```javascript
+
+const headers = {
+  'Accept':'application/json',
+  'Authorization':'Bearer {access-token}'
+};
+
+fetch('http://localhost:8080/api/v1/vocabularies/selected',
+{
+  method: 'GET',
+
+  headers: headers
+})
+.then(function(res) {
+    return res.json();
+}).then(function(body) {
+    console.log(body);
+});
+
+```
+
+```ruby
+require 'rest-client'
+require 'json'
+
+headers = {
+  'Accept' => 'application/json',
+  'Authorization' => 'Bearer {access-token}'
+}
+
+result = RestClient.get 'http://localhost:8080/api/v1/vocabularies/selected',
+  params: {
+  }, headers: headers
+
+p JSON.parse(result)
+
+```
+
+```python
+import requests
+headers = {
+  'Accept': 'application/json',
+  'Authorization': 'Bearer {access-token}'
+}
+
+r = requests.get('http://localhost:8080/api/v1/vocabularies/selected', headers = headers)
+
+print(r.json())
+
+```
+
+```php
+<?php
+
+require 'vendor/autoload.php';
+
+$headers = array(
+    'Accept' => 'application/json',
+    'Authorization' => 'Bearer {access-token}',
+);
+
+$client = new \GuzzleHttp\Client();
+
+// Define array of request body.
+$request_body = array();
+
+try {
+    $response = $client->request('GET','http://localhost:8080/api/v1/vocabularies/selected', array(
+        'headers' => $headers,
+        'json' => $request_body,
+       )
+    );
+    print_r($response->getBody()->getContents());
+ }
+ catch (\GuzzleHttp\Exception\BadResponseException $e) {
+    // handle exception or api errors.
+    print_r($e->getMessage());
+ }
+
+ // ...
+
+```
+
+```java
+URL obj = new URL("http://localhost:8080/api/v1/vocabularies/selected");
+HttpURLConnection con = (HttpURLConnection) obj.openConnection();
+con.setRequestMethod("GET");
+int responseCode = con.getResponseCode();
+BufferedReader in = new BufferedReader(
+    new InputStreamReader(con.getInputStream()));
+String inputLine;
+StringBuffer response = new StringBuffer();
+while ((inputLine = in.readLine()) != null) {
+    response.append(inputLine);
+}
+in.close();
+System.out.println(response.toString());
+
+```
+
+```go
+package main
+
+import (
+       "bytes"
+       "net/http"
+)
+
+func main() {
+
+    headers := map[string][]string{
+        "Accept": []string{"application/json"},
+        "Authorization": []string{"Bearer {access-token}"},
+    }
+
+    data := bytes.NewBuffer([]byte{jsonReq})
+    req, err := http.NewRequest("GET", "http://localhost:8080/api/v1/vocabularies/selected", data)
+    req.Header = headers
+
+    client := &http.Client{}
+    resp, err := client.Do(req)
+    // ...
+}
+
+```
+
+`GET /api/v1/vocabularies/selected`
+
+*Выбранный словарь*
+
+> Example responses
+
+> 200 Response
+
+```json
+{
+  "vocabularyId": 1
+}
+```
+
+> 401 Response
+
+```json
+{
+  "code": "UNAUTHORIZED",
+  "message": "Требуется авторизация"
+}
+```
+
+<h3 id="getselectedvocabulary-responses">Responses</h3>
+
+|Status|Meaning|Description|Schema|
+|---|---|---|---|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Идентификатор выбранного словаря|[SelectedVocabulary](#schemaselectedvocabulary)|
+|401|[Unauthorized](https://tools.ietf.org/html/rfc7235#section-3.1)|Не авторизован (токен отсутствует или недействителен)|[Error](#schemaerror)|
+
+<aside class="warning">
+To perform this operation, you must be authenticated by means of one of the following methods:
+bearerAuth
+</aside>
+
+## updateMySelectedVocabulary
+
+<a id="opIdupdateMySelectedVocabulary"></a>
+
+> Code samples
+
+```shell
+# You can also use wget
+curl -X PUT http://localhost:8080/api/v1/vocabularies/selected \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json' \
+  -H 'Authorization: Bearer {access-token}'
+
+```
+
+```http
+PUT http://localhost:8080/api/v1/vocabularies/selected HTTP/1.1
+Host: localhost:8080
+Content-Type: application/json
+Accept: application/json
+
+```
+
+```javascript
+const inputBody = '{
+  "vocabularyId": 1
+}';
+const headers = {
+  'Content-Type':'application/json',
+  'Accept':'application/json',
+  'Authorization':'Bearer {access-token}'
+};
+
+fetch('http://localhost:8080/api/v1/vocabularies/selected',
+{
+  method: 'PUT',
+  body: inputBody,
+  headers: headers
+})
+.then(function(res) {
+    return res.json();
+}).then(function(body) {
+    console.log(body);
+});
+
+```
+
+```ruby
+require 'rest-client'
+require 'json'
+
+headers = {
+  'Content-Type' => 'application/json',
+  'Accept' => 'application/json',
+  'Authorization' => 'Bearer {access-token}'
+}
+
+result = RestClient.put 'http://localhost:8080/api/v1/vocabularies/selected',
+  params: {
+  }, headers: headers
+
+p JSON.parse(result)
+
+```
+
+```python
+import requests
+headers = {
+  'Content-Type': 'application/json',
+  'Accept': 'application/json',
+  'Authorization': 'Bearer {access-token}'
+}
+
+r = requests.put('http://localhost:8080/api/v1/vocabularies/selected', headers = headers)
+
+print(r.json())
+
+```
+
+```php
+<?php
+
+require 'vendor/autoload.php';
+
+$headers = array(
+    'Content-Type' => 'application/json',
+    'Accept' => 'application/json',
+    'Authorization' => 'Bearer {access-token}',
+);
+
+$client = new \GuzzleHttp\Client();
+
+// Define array of request body.
+$request_body = array();
+
+try {
+    $response = $client->request('PUT','http://localhost:8080/api/v1/vocabularies/selected', array(
+        'headers' => $headers,
+        'json' => $request_body,
+       )
+    );
+    print_r($response->getBody()->getContents());
+ }
+ catch (\GuzzleHttp\Exception\BadResponseException $e) {
+    // handle exception or api errors.
+    print_r($e->getMessage());
+ }
+
+ // ...
+
+```
+
+```java
+URL obj = new URL("http://localhost:8080/api/v1/vocabularies/selected");
+HttpURLConnection con = (HttpURLConnection) obj.openConnection();
+con.setRequestMethod("PUT");
+int responseCode = con.getResponseCode();
+BufferedReader in = new BufferedReader(
+    new InputStreamReader(con.getInputStream()));
+String inputLine;
+StringBuffer response = new StringBuffer();
+while ((inputLine = in.readLine()) != null) {
+    response.append(inputLine);
+}
+in.close();
+System.out.println(response.toString());
+
+```
+
+```go
+package main
+
+import (
+       "bytes"
+       "net/http"
+)
+
+func main() {
+
+    headers := map[string][]string{
+        "Content-Type": []string{"application/json"},
+        "Accept": []string{"application/json"},
+        "Authorization": []string{"Bearer {access-token}"},
+    }
+
+    data := bytes.NewBuffer([]byte{jsonReq})
+    req, err := http.NewRequest("PUT", "http://localhost:8080/api/v1/vocabularies/selected", data)
+    req.Header = headers
+
+    client := &http.Client{}
+    resp, err := client.Do(req)
+    // ...
+}
+
+```
+
+`PUT /api/v1/vocabularies/selected`
+
+*Выбор словаря в настройках*
+
+> Body parameter
+
+```json
+{
+  "vocabularyId": 1
+}
+```
+
+<h3 id="updatemyselectedvocabulary-parameters">Parameters</h3>
+
+|Name|In|Type|Required|Description|
+|---|---|---|---|---|
+|body|body|[UpdateSelectedVocabularyRequest](#schemaupdateselectedvocabularyrequest)|true|none|
+
+> Example responses
+
+> 200 Response
+
+```json
+{
+  "vocabularyId": 1
+}
+```
+
+> 400 Response
+
+```json
+{
+  "code": "VALIDATION_ERROR",
+  "message": "Некорректное значение поля"
+}
+```
+
+> 401 Response
+
+```json
+{
+  "code": "UNAUTHORIZED",
+  "message": "Требуется авторизация"
+}
+```
+
+> 404 Response
+
+```json
+{
+  "code": "NOT_FOUND",
+  "message": "Ресурс не найден"
+}
+```
+
+<h3 id="updatemyselectedvocabulary-responses">Responses</h3>
+
+|Status|Meaning|Description|Schema|
+|---|---|---|---|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Выбор сохранён; возвращается актуальный выбранный словарь|[SelectedVocabulary](#schemaselectedvocabulary)|
+|400|[Bad Request](https://tools.ietf.org/html/rfc7231#section-6.5.1)|Ошибка валидации запроса (невалидное значение поля, отсутствует обязательное поле, нарушен формат данных)|[Error](#schemaerror)|
+|401|[Unauthorized](https://tools.ietf.org/html/rfc7235#section-3.1)|Не авторизован (токен отсутствует или недействителен)|[Error](#schemaerror)|
+|404|[Not Found](https://tools.ietf.org/html/rfc7231#section-6.5.4)|Ресурс не найден|[Error](#schemaerror)|
+
+<aside class="warning">
+To perform this operation, you must be authenticated by means of one of the following methods:
+bearerAuth
+</aside>
+
 <h1 id="t-learn-api-learning">learning</h1>
 
 Обучение по карточкам и прогресс повторений
@@ -4129,6 +4733,698 @@ To perform this operation, you must be authenticated by means of one of the foll
 bearerAuth
 </aside>
 
+<h1 id="t-learn-api-user">user</h1>
+
+Администрирование пользователей
+
+## getAdminUsersList
+
+<a id="opIdgetAdminUsersList"></a>
+
+> Code samples
+
+```shell
+# You can also use wget
+curl -X GET http://localhost:8080/api/v1/admin/users \
+  -H 'Accept: application/json' \
+  -H 'Authorization: Bearer {access-token}'
+
+```
+
+```http
+GET http://localhost:8080/api/v1/admin/users HTTP/1.1
+Host: localhost:8080
+Accept: application/json
+
+```
+
+```javascript
+
+const headers = {
+  'Accept':'application/json',
+  'Authorization':'Bearer {access-token}'
+};
+
+fetch('http://localhost:8080/api/v1/admin/users',
+{
+  method: 'GET',
+
+  headers: headers
+})
+.then(function(res) {
+    return res.json();
+}).then(function(body) {
+    console.log(body);
+});
+
+```
+
+```ruby
+require 'rest-client'
+require 'json'
+
+headers = {
+  'Accept' => 'application/json',
+  'Authorization' => 'Bearer {access-token}'
+}
+
+result = RestClient.get 'http://localhost:8080/api/v1/admin/users',
+  params: {
+  }, headers: headers
+
+p JSON.parse(result)
+
+```
+
+```python
+import requests
+headers = {
+  'Accept': 'application/json',
+  'Authorization': 'Bearer {access-token}'
+}
+
+r = requests.get('http://localhost:8080/api/v1/admin/users', headers = headers)
+
+print(r.json())
+
+```
+
+```php
+<?php
+
+require 'vendor/autoload.php';
+
+$headers = array(
+    'Accept' => 'application/json',
+    'Authorization' => 'Bearer {access-token}',
+);
+
+$client = new \GuzzleHttp\Client();
+
+// Define array of request body.
+$request_body = array();
+
+try {
+    $response = $client->request('GET','http://localhost:8080/api/v1/admin/users', array(
+        'headers' => $headers,
+        'json' => $request_body,
+       )
+    );
+    print_r($response->getBody()->getContents());
+ }
+ catch (\GuzzleHttp\Exception\BadResponseException $e) {
+    // handle exception or api errors.
+    print_r($e->getMessage());
+ }
+
+ // ...
+
+```
+
+```java
+URL obj = new URL("http://localhost:8080/api/v1/admin/users");
+HttpURLConnection con = (HttpURLConnection) obj.openConnection();
+con.setRequestMethod("GET");
+int responseCode = con.getResponseCode();
+BufferedReader in = new BufferedReader(
+    new InputStreamReader(con.getInputStream()));
+String inputLine;
+StringBuffer response = new StringBuffer();
+while ((inputLine = in.readLine()) != null) {
+    response.append(inputLine);
+}
+in.close();
+System.out.println(response.toString());
+
+```
+
+```go
+package main
+
+import (
+       "bytes"
+       "net/http"
+)
+
+func main() {
+
+    headers := map[string][]string{
+        "Accept": []string{"application/json"},
+        "Authorization": []string{"Bearer {access-token}"},
+    }
+
+    data := bytes.NewBuffer([]byte{jsonReq})
+    req, err := http.NewRequest("GET", "http://localhost:8080/api/v1/admin/users", data)
+    req.Header = headers
+
+    client := &http.Client{}
+    resp, err := client.Do(req)
+    // ...
+}
+
+```
+
+`GET /api/v1/admin/users`
+
+*Список пользователей (админка)*
+
+Возвращает постраничный список пользователей для панели администратора/модератора.
+
+<h3 id="getadminuserslist-parameters">Parameters</h3>
+
+|Name|In|Type|Required|Description|
+|---|---|---|---|---|
+|page|query|integer(int32)|false|Номер страницы, нумерация с 1|
+|size|query|integer(int32)|false|Размер страницы; больше 100 записей за раз запросить нельзя|
+|search|query|string|false|Подстрока для поиска по email, без учёта регистра|
+
+> Example responses
+
+> 200 Response
+
+```json
+{
+  "items": [
+    {
+      "id": 42,
+      "email": "email@example.com",
+      "role": "USER"
+    }
+  ],
+  "total": 1342,
+  "page": 1,
+  "size": 67
+}
+```
+
+> 400 Response
+
+```json
+{
+  "code": "VALIDATION_ERROR",
+  "message": "Некорректное значение поля"
+}
+```
+
+> 401 Response
+
+```json
+{
+  "code": "UNAUTHORIZED",
+  "message": "Требуется авторизация"
+}
+```
+
+> 403 Response
+
+```json
+{
+  "code": "FORBIDDEN",
+  "message": "Недостаточно прав для выполнения операции"
+}
+```
+
+<h3 id="getadminuserslist-responses">Responses</h3>
+
+|Status|Meaning|Description|Schema|
+|---|---|---|---|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Страница списка пользователей|[AdminUsersListResponse](#schemaadminuserslistresponse)|
+|400|[Bad Request](https://tools.ietf.org/html/rfc7231#section-6.5.1)|Ошибка валидации запроса (невалидное значение поля, отсутствует обязательное поле, нарушен формат данных)|[Error](#schemaerror)|
+|401|[Unauthorized](https://tools.ietf.org/html/rfc7235#section-3.1)|Не авторизован (токен отсутствует или недействителен)|[Error](#schemaerror)|
+|403|[Forbidden](https://tools.ietf.org/html/rfc7231#section-6.5.3)|Доступ запрещён (недостаточно прав)|[Error](#schemaerror)|
+
+<aside class="warning">
+To perform this operation, you must be authenticated by means of one of the following methods:
+bearerAuth
+</aside>
+
+## getAdminUserById
+
+<a id="opIdgetAdminUserById"></a>
+
+> Code samples
+
+```shell
+# You can also use wget
+curl -X GET http://localhost:8080/api/v1/admin/users/{userId} \
+  -H 'Accept: application/json' \
+  -H 'Authorization: Bearer {access-token}'
+
+```
+
+```http
+GET http://localhost:8080/api/v1/admin/users/{userId} HTTP/1.1
+Host: localhost:8080
+Accept: application/json
+
+```
+
+```javascript
+
+const headers = {
+  'Accept':'application/json',
+  'Authorization':'Bearer {access-token}'
+};
+
+fetch('http://localhost:8080/api/v1/admin/users/{userId}',
+{
+  method: 'GET',
+
+  headers: headers
+})
+.then(function(res) {
+    return res.json();
+}).then(function(body) {
+    console.log(body);
+});
+
+```
+
+```ruby
+require 'rest-client'
+require 'json'
+
+headers = {
+  'Accept' => 'application/json',
+  'Authorization' => 'Bearer {access-token}'
+}
+
+result = RestClient.get 'http://localhost:8080/api/v1/admin/users/{userId}',
+  params: {
+  }, headers: headers
+
+p JSON.parse(result)
+
+```
+
+```python
+import requests
+headers = {
+  'Accept': 'application/json',
+  'Authorization': 'Bearer {access-token}'
+}
+
+r = requests.get('http://localhost:8080/api/v1/admin/users/{userId}', headers = headers)
+
+print(r.json())
+
+```
+
+```php
+<?php
+
+require 'vendor/autoload.php';
+
+$headers = array(
+    'Accept' => 'application/json',
+    'Authorization' => 'Bearer {access-token}',
+);
+
+$client = new \GuzzleHttp\Client();
+
+// Define array of request body.
+$request_body = array();
+
+try {
+    $response = $client->request('GET','http://localhost:8080/api/v1/admin/users/{userId}', array(
+        'headers' => $headers,
+        'json' => $request_body,
+       )
+    );
+    print_r($response->getBody()->getContents());
+ }
+ catch (\GuzzleHttp\Exception\BadResponseException $e) {
+    // handle exception or api errors.
+    print_r($e->getMessage());
+ }
+
+ // ...
+
+```
+
+```java
+URL obj = new URL("http://localhost:8080/api/v1/admin/users/{userId}");
+HttpURLConnection con = (HttpURLConnection) obj.openConnection();
+con.setRequestMethod("GET");
+int responseCode = con.getResponseCode();
+BufferedReader in = new BufferedReader(
+    new InputStreamReader(con.getInputStream()));
+String inputLine;
+StringBuffer response = new StringBuffer();
+while ((inputLine = in.readLine()) != null) {
+    response.append(inputLine);
+}
+in.close();
+System.out.println(response.toString());
+
+```
+
+```go
+package main
+
+import (
+       "bytes"
+       "net/http"
+)
+
+func main() {
+
+    headers := map[string][]string{
+        "Accept": []string{"application/json"},
+        "Authorization": []string{"Bearer {access-token}"},
+    }
+
+    data := bytes.NewBuffer([]byte{jsonReq})
+    req, err := http.NewRequest("GET", "http://localhost:8080/api/v1/admin/users/{userId}", data)
+    req.Header = headers
+
+    client := &http.Client{}
+    resp, err := client.Do(req)
+    // ...
+}
+
+```
+
+`GET /api/v1/admin/users/{userId}`
+
+*Данные о пользователе*
+
+Возвращает данные об одном пользователе
+
+<h3 id="getadminuserbyid-parameters">Parameters</h3>
+
+|Name|In|Type|Required|Description|
+|---|---|---|---|---|
+|userId|path|integer(int64)|true|Идентификатор пользователя|
+
+> Example responses
+
+> 200 Response
+
+```json
+{
+  "id": 42,
+  "email": "email@example.com",
+  "role": "USER"
+}
+```
+
+> 400 Response
+
+```json
+{
+  "code": "VALIDATION_ERROR",
+  "message": "Некорректное значение поля"
+}
+```
+
+> 401 Response
+
+```json
+{
+  "code": "UNAUTHORIZED",
+  "message": "Требуется авторизация"
+}
+```
+
+> 403 Response
+
+```json
+{
+  "code": "FORBIDDEN",
+  "message": "Недостаточно прав для выполнения операции"
+}
+```
+
+> 404 Response
+
+```json
+{
+  "code": "NOT_FOUND",
+  "message": "Ресурс не найден"
+}
+```
+
+<h3 id="getadminuserbyid-responses">Responses</h3>
+
+|Status|Meaning|Description|Schema|
+|---|---|---|---|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Данные пользователя|[AdminUserSummary](#schemaadminusersummary)|
+|400|[Bad Request](https://tools.ietf.org/html/rfc7231#section-6.5.1)|Ошибка валидации запроса (невалидное значение поля, отсутствует обязательное поле, нарушен формат данных)|[Error](#schemaerror)|
+|401|[Unauthorized](https://tools.ietf.org/html/rfc7235#section-3.1)|Не авторизован (токен отсутствует или недействителен)|[Error](#schemaerror)|
+|403|[Forbidden](https://tools.ietf.org/html/rfc7231#section-6.5.3)|Доступ запрещён (недостаточно прав)|[Error](#schemaerror)|
+|404|[Not Found](https://tools.ietf.org/html/rfc7231#section-6.5.4)|Ресурс не найден|[Error](#schemaerror)|
+
+<aside class="warning">
+To perform this operation, you must be authenticated by means of one of the following methods:
+bearerAuth
+</aside>
+
+## updateAdminUserRole
+
+<a id="opIdupdateAdminUserRole"></a>
+
+> Code samples
+
+```shell
+# You can also use wget
+curl -X PATCH http://localhost:8080/api/v1/admin/users/{userId}/role \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json' \
+  -H 'Authorization: Bearer {access-token}'
+
+```
+
+```http
+PATCH http://localhost:8080/api/v1/admin/users/{userId}/role HTTP/1.1
+Host: localhost:8080
+Content-Type: application/json
+Accept: application/json
+
+```
+
+```javascript
+const inputBody = '{
+  "role": "MODERATOR"
+}';
+const headers = {
+  'Content-Type':'application/json',
+  'Accept':'application/json',
+  'Authorization':'Bearer {access-token}'
+};
+
+fetch('http://localhost:8080/api/v1/admin/users/{userId}/role',
+{
+  method: 'PATCH',
+  body: inputBody,
+  headers: headers
+})
+.then(function(res) {
+    return res.json();
+}).then(function(body) {
+    console.log(body);
+});
+
+```
+
+```ruby
+require 'rest-client'
+require 'json'
+
+headers = {
+  'Content-Type' => 'application/json',
+  'Accept' => 'application/json',
+  'Authorization' => 'Bearer {access-token}'
+}
+
+result = RestClient.patch 'http://localhost:8080/api/v1/admin/users/{userId}/role',
+  params: {
+  }, headers: headers
+
+p JSON.parse(result)
+
+```
+
+```python
+import requests
+headers = {
+  'Content-Type': 'application/json',
+  'Accept': 'application/json',
+  'Authorization': 'Bearer {access-token}'
+}
+
+r = requests.patch('http://localhost:8080/api/v1/admin/users/{userId}/role', headers = headers)
+
+print(r.json())
+
+```
+
+```php
+<?php
+
+require 'vendor/autoload.php';
+
+$headers = array(
+    'Content-Type' => 'application/json',
+    'Accept' => 'application/json',
+    'Authorization' => 'Bearer {access-token}',
+);
+
+$client = new \GuzzleHttp\Client();
+
+// Define array of request body.
+$request_body = array();
+
+try {
+    $response = $client->request('PATCH','http://localhost:8080/api/v1/admin/users/{userId}/role', array(
+        'headers' => $headers,
+        'json' => $request_body,
+       )
+    );
+    print_r($response->getBody()->getContents());
+ }
+ catch (\GuzzleHttp\Exception\BadResponseException $e) {
+    // handle exception or api errors.
+    print_r($e->getMessage());
+ }
+
+ // ...
+
+```
+
+```java
+URL obj = new URL("http://localhost:8080/api/v1/admin/users/{userId}/role");
+HttpURLConnection con = (HttpURLConnection) obj.openConnection();
+con.setRequestMethod("PATCH");
+int responseCode = con.getResponseCode();
+BufferedReader in = new BufferedReader(
+    new InputStreamReader(con.getInputStream()));
+String inputLine;
+StringBuffer response = new StringBuffer();
+while ((inputLine = in.readLine()) != null) {
+    response.append(inputLine);
+}
+in.close();
+System.out.println(response.toString());
+
+```
+
+```go
+package main
+
+import (
+       "bytes"
+       "net/http"
+)
+
+func main() {
+
+    headers := map[string][]string{
+        "Content-Type": []string{"application/json"},
+        "Accept": []string{"application/json"},
+        "Authorization": []string{"Bearer {access-token}"},
+    }
+
+    data := bytes.NewBuffer([]byte{jsonReq})
+    req, err := http.NewRequest("PATCH", "http://localhost:8080/api/v1/admin/users/{userId}/role", data)
+    req.Header = headers
+
+    client := &http.Client{}
+    resp, err := client.Do(req)
+    // ...
+}
+
+```
+
+`PATCH /api/v1/admin/users/{userId}/role`
+
+*Обновить роль пользователю*
+
+> Body parameter
+
+```json
+{
+  "role": "MODERATOR"
+}
+```
+
+<h3 id="updateadminuserrole-parameters">Parameters</h3>
+
+|Name|In|Type|Required|Description|
+|---|---|---|---|---|
+|userId|path|integer(int64)|true|Идентификатор пользователя, которому меняют роль|
+|body|body|[AdminUserUpdateRoleRequest](#schemaadminuserupdaterolerequest)|true|none|
+
+> Example responses
+
+> 200 Response
+
+```json
+{
+  "id": 42,
+  "email": "email@example.com",
+  "role": "USER"
+}
+```
+
+> Ошибка валидации тела запроса или недопустимая смена роли
+
+```json
+{
+  "code": "VALIDATION_ERROR",
+  "message": "Ошибка валидации запроса"
+}
+```
+
+```json
+{
+  "code": "USER_SELF_ROLE_CHANGE",
+  "message": "Нельзя изменить роль самому себе"
+}
+```
+
+> 401 Response
+
+```json
+{
+  "code": "UNAUTHORIZED",
+  "message": "Требуется авторизация"
+}
+```
+
+> 403 Response
+
+```json
+{
+  "code": "FORBIDDEN",
+  "message": "Недостаточно прав для выполнения операции"
+}
+```
+
+> 404 Response
+
+```json
+{
+  "code": "NOT_FOUND",
+  "message": "Ресурс не найден"
+}
+```
+
+<h3 id="updateadminuserrole-responses">Responses</h3>
+
+|Status|Meaning|Description|Schema|
+|---|---|---|---|
+|200|[OK](https://tools.ietf.org/html/rfc7231#section-6.3.1)|Роль изменена; возвращается актуальная карточка пользователя|[AdminUserSummary](#schemaadminusersummary)|
+|400|[Bad Request](https://tools.ietf.org/html/rfc7231#section-6.5.1)|Ошибка валидации тела запроса или недопустимая смена роли|[Error](#schemaerror)|
+|401|[Unauthorized](https://tools.ietf.org/html/rfc7235#section-3.1)|Не авторизован (токен отсутствует или недействителен)|[Error](#schemaerror)|
+|403|[Forbidden](https://tools.ietf.org/html/rfc7231#section-6.5.3)|Доступ запрещён (недостаточно прав)|[Error](#schemaerror)|
+|404|[Not Found](https://tools.ietf.org/html/rfc7231#section-6.5.4)|Ресурс не найден|[Error](#schemaerror)|
+
+<aside class="warning">
+To perform this operation, you must be authenticated by means of one of the following methods:
+bearerAuth
+</aside>
+
 # Schemas
 
 <h2 id="tocS_SendOtpRequest">SendOtpRequest</h2>
@@ -4551,6 +5847,140 @@ and
 |type|VERB|
 |type|PRONOUN|
 |type|ADVERB|
+
+<h2 id="tocS_SelectedVocabulary">SelectedVocabulary</h2>
+<!-- backwards compatibility -->
+<a id="schemaselectedvocabulary"></a>
+<a id="schema_SelectedVocabulary"></a>
+<a id="tocSselectedvocabulary"></a>
+<a id="tocsselectedvocabulary"></a>
+
+```json
+{
+  "vocabularyId": 1
+}
+
+```
+
+Выбранный словарь
+
+### Properties
+
+|Name|Type|Required|Restrictions|Description|
+|---|---|---|---|---|
+|vocabularyId|integer(int64)¦null|true|none|null — пользователь ещё не делал выбор|
+
+<h2 id="tocS_UpdateSelectedVocabularyRequest">UpdateSelectedVocabularyRequest</h2>
+<!-- backwards compatibility -->
+<a id="schemaupdateselectedvocabularyrequest"></a>
+<a id="schema_UpdateSelectedVocabularyRequest"></a>
+<a id="tocSupdateselectedvocabularyrequest"></a>
+<a id="tocsupdateselectedvocabularyrequest"></a>
+
+```json
+{
+  "vocabularyId": 1
+}
+
+```
+
+Идентификатор нового словаря
+
+### Properties
+
+|Name|Type|Required|Restrictions|Description|
+|---|---|---|---|---|
+|vocabularyId|integer(int64)|true|none|Идентификатор словаря, который станет активным для пользователя|
+
+<h2 id="tocS_AdminUserSummary">AdminUserSummary</h2>
+<!-- backwards compatibility -->
+<a id="schemaadminusersummary"></a>
+<a id="schema_AdminUserSummary"></a>
+<a id="tocSadminusersummary"></a>
+<a id="tocsadminusersummary"></a>
+
+```json
+{
+  "id": 42,
+  "email": "email@example.com",
+  "role": "USER"
+}
+
+```
+
+Карточка пользователя в списке админки
+
+### Properties
+
+|Name|Type|Required|Restrictions|Description|
+|---|---|---|---|---|
+|id|integer(int64)|true|none|Идентификатор пользователя|
+|email|string(email)|true|none|Рабочая почта, на которую пользователь проходит OTP-авторизацию|
+|role|string|true|none|Роль пользователя|
+
+#### Enumerated Values
+
+|Property|Value|
+|---|---|
+|role|USER|
+|role|MODERATOR|
+|role|ADMIN|
+
+<h2 id="tocS_AdminUsersListResponse">AdminUsersListResponse</h2>
+<!-- backwards compatibility -->
+<a id="schemaadminuserslistresponse"></a>
+<a id="schema_AdminUsersListResponse"></a>
+<a id="tocSadminuserslistresponse"></a>
+<a id="tocsadminuserslistresponse"></a>
+
+```json
+{
+  "items": [
+    {
+      "id": 42,
+      "email": "email@example.com",
+      "role": "USER"
+    }
+  ],
+  "total": 1342,
+  "page": 1,
+  "size": 67
+}
+
+```
+
+Страница списка пользователей
+
+### Properties
+
+|Name|Type|Required|Restrictions|Description|
+|---|---|---|---|---|
+|items|[[AdminUserSummary](#schemaadminusersummary)]|true|none|Пользователи текущей страницы; пустой массив, если страница за пределами диапазона|
+|total|integer(int32)|true|none|Общее число пользователей с учётом фильтра search; фронту нужно для отрисовки номеров страниц|
+|page|integer(int32)|true|none|Номер возвращённой страницы|
+|size|integer(int32)|true|none|Размер страницы|
+
+<h2 id="tocS_AdminUserUpdateRoleRequest">AdminUserUpdateRoleRequest</h2>
+<!-- backwards compatibility -->
+<a id="schemaadminuserupdaterolerequest"></a>
+<a id="schema_AdminUserUpdateRoleRequest"></a>
+<a id="tocSadminuserupdaterolerequest"></a>
+<a id="tocsadminuserupdaterolerequest"></a>
+
+```json
+{
+  "role": "MODERATOR"
+}
+
+```
+
+Тело запроса на смену роли пользователя
+
+### Properties
+
+|Name|Type|Required|Restrictions|Description|
+|---|---|---|---|---|
+|role|string|true|none|Новая роль пользователя. - USER - MODERATOR - ADMIN|
 
 <h2 id="tocS_NewCard">NewCard</h2>
 <!-- backwards compatibility -->

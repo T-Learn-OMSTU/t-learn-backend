@@ -5,3 +5,14 @@ spring:
     username: test@example.com
     password: test
     from: test@example.com
+
+otp:
+  secret: "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
+  code-ttl: 1m
+  retry-after: 45s
+  rate-window: 1h
+  max-sends-per-email: 5
+  max-sends-per-ip: 5
+  token-ttl: 30d
+  attempts-ttl: 5m
+  max-attempts: 5
