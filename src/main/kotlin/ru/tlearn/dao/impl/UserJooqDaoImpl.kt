@@ -30,4 +30,10 @@ class UserJooqDaoImpl(
         insertIfNotExist(email)
             ?: findByEmail(email)
             ?: error("Failed to find user by email: $email")
+
+    override fun findSelectedVocabulary(userId: Int): Int? =
+        dsl.select(USERS.VOCAB)
+            .from(USERS)
+            .where(USERS.ID.eq(userId))
+            .fetchOne(USERS.VOCAB)
 }
