@@ -5,9 +5,7 @@ import ru.tlearn.service.model.Word
 import ru.tlearn.service.model.WordType
 
 object VocabularyMapper {
-
-    fun mapToType(type: String): WordType =
-        WordType.valueOf(type)
+    fun mapToType(type: String): WordType = WordType.valueOf(type)
 
     fun mapToWord(entity: WordEntity): Word =
         Word(

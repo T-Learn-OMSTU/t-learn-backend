@@ -5,23 +5,33 @@ import org.springframework.context.annotation.Configuration
 import ru.tlearn.configuration.properties.OtpProperties
 import ru.tlearn.dal.AuthDal
 import ru.tlearn.dal.UserDal
+import ru.tlearn.dal.VocabularyDal
 import ru.tlearn.integration.mail.MailSender
 import ru.tlearn.integration.mail.MailTemplateRenderer
 import ru.tlearn.service.AuthService
 import ru.tlearn.service.Hasher
 import ru.tlearn.service.MailService
 import ru.tlearn.service.TokenGenerator
+import ru.tlearn.service.UserLearningService
 import ru.tlearn.service.UserService
+import ru.tlearn.service.VocabularyLearningService
 import ru.tlearn.service.impl.AuthServiceImpl
 import ru.tlearn.service.impl.HmacHasherImpl
 import ru.tlearn.service.impl.MailServiceImpl
 import ru.tlearn.service.impl.TokenGeneratorImpl
 import ru.tlearn.service.impl.UserServiceImpl
+import ru.tlearn.service.impl.VocabularyServiceImpl
 
 @Configuration
 class ServiceConfiguration {
     @Bean
     fun userService(userDal: UserDal): UserService = UserServiceImpl(userDal)
+
+    @Bean
+    fun userLearningService(userDal: UserDal): UserLearningService = UserServiceImpl(userDal)
+
+    @Bean
+    fun vocabularyLearningService(vocabularyDal: VocabularyDal): VocabularyLearningService = VocabularyServiceImpl(vocabularyDal)
 
     @Bean
     fun mailService(

@@ -5,5 +5,5 @@ data class WordEntity(
     val word: String,
     val transcription: String,
     val translation: String,
-    val type: String
+    val type: String,
 )

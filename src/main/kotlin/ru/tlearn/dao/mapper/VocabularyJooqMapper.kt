@@ -4,7 +4,6 @@ import ru.tlearn.dao.model.WordEntity
 import ru.tlearn.jooq.tables.records.WordsRecord
 
 object VocabularyJooqMapper {
-
     fun mapToEntity(record: WordsRecord): WordEntity =
         WordEntity(
             id = record.id!!,

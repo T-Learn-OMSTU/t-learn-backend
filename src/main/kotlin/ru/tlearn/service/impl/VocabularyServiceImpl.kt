@@ -6,17 +6,22 @@ import ru.tlearn.service.model.Word
 import ru.tlearn.service.model.WordNotFoundException
 
 class VocabularyServiceImpl(
-    private val vocabularyDal: VocabularyDal
+    private val vocabularyDal: VocabularyDal,
 ) : VocabularyLearningService {
+    override fun getWord(wordId: Int): Word = vocabularyDal.findWord(wordId) ?: throw WordNotFoundException(wordId)
 
-    override fun getWord(wordId: Int): Word =
-        vocabularyDal.findWord(wordId) ?: throw WordNotFoundException(wordId)
+    override fun getWords(
+        vocabularyId: Int,
+        afterWordId: Int?,
+        limit: Int,
+    ): List<Word> {
+        require(limit in 1..100) { "limit must be between 1 and 100" }
 
-    override fun getWords(vocabularyId: Int, afterWordId: Int?, limit: Int): List<Word> {
-        vocabularyDal.get
+        return vocabularyDal.getWords(vocabularyId, afterWordId, limit)
     }
 
-    override fun isWordBelongsToVocabulary(wordId: Int, vocabularyId: Int): Boolean {
-        TODO("Not yet implemented")
-    }
+    override fun isWordBelongsToVocabulary(
+        wordId: Int,
+        vocabularyId: Int,
+    ): Boolean = vocabularyDal.isWordBelongsToVocabulary(wordId, vocabularyId)
 }
