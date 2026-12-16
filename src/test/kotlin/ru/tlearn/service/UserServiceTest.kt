@@ -7,8 +7,10 @@ import org.mockito.Mockito.`when`
 import ru.tlearn.dal.UserDal
 import ru.tlearn.service.impl.UserServiceImpl
 import ru.tlearn.service.model.User
+import ru.tlearn.service.model.UserNotFoundException
 import ru.tlearn.service.model.UserRole
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class UserServiceTest {
     private val userDal = mock(UserDal::class.java)
@@ -32,5 +34,24 @@ class UserServiceTest {
         userService.findOrCreateByEmail("  User@Example.COM  ")
 
         verify(userDal).findOrCreateByEmail("user@example.com")
+    }
+
+    @Test
+    fun `returns selected vocabulary from dal`() {
+        `when`(userDal.findSelectedVocabulary(42)).thenReturn(3)
+
+        val result = userService.getSelectedVocabulary(42)
+
+        assertEquals(3, result)
+        verify(userDal).findSelectedVocabulary(42)
+    }
+
+    @Test
+    fun `throws user not found when selected vocabulary is missing`() {
+        `when`(userDal.findSelectedVocabulary(42)).thenReturn(null)
+
+        assertFailsWith<UserNotFoundException> {
+            userService.getSelectedVocabulary(42)
+        }
     }
 }

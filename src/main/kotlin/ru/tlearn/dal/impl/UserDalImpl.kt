@@ -9,4 +9,6 @@ class UserDalImpl(
     private val userJooqDao: UserJooqDao,
 ) : UserDal {
     override fun findOrCreateByEmail(email: String): User = mapToUser(userJooqDao.findOrCreateByEmail(email))
+
+    override fun findSelectedVocabulary(userId: Int): Int? = userJooqDao.findSelectedVocabulary(userId)
 }
