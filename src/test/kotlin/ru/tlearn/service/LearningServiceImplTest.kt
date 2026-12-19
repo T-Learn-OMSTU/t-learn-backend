@@ -5,6 +5,7 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
 import org.junit.jupiter.params.provider.MethodSource
 import org.mockito.kotlin.any
+import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
@@ -15,11 +16,13 @@ import ru.tlearn.dal.LearningDal
 import ru.tlearn.service.impl.LearningServiceImpl
 import ru.tlearn.service.model.AnswerParams
 import ru.tlearn.service.model.AnswerResult
+import ru.tlearn.service.model.Card
 import ru.tlearn.service.model.LearningAction
 import ru.tlearn.service.model.LearningActionNotAllowedException
 import ru.tlearn.service.model.LearningProgress
 import ru.tlearn.service.model.LearningStageConflictException
 import ru.tlearn.service.model.LearningStatus
+import ru.tlearn.service.model.TranslationDirection
 import ru.tlearn.service.model.UserNotFoundException
 import ru.tlearn.service.model.Word
 import ru.tlearn.service.model.WordNotFoundException
@@ -32,6 +35,8 @@ import java.time.ZoneOffset
 import java.util.stream.Stream
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
+import kotlin.test.assertNull
 
 class LearningServiceImplTest {
     private val vocabularyLearningService = mock<VocabularyLearningService>()
@@ -242,6 +247,83 @@ class LearningServiceImplTest {
         assertEquals(NOW.plus(Duration.ofHours(1)).plus(Duration.ofMinutes(5)), result.dueAt)
     }
 
+    @Test
+    fun `returns rotation card for due progress without loading new words`() {
+        whenever(userLearningService.getSelectedVocabulary(USER_ID)).thenReturn(VOCABULARY_ID)
+        val progress = inRotation(stage = 3, recoveryStep = 0, nextReviewAt = NOW.minusSeconds(60))
+        whenever(learningDal.findNextDueProgress(USER_ID, VOCABULARY_ID, NOW)).thenReturn(WORD_ID to progress)
+        whenever(vocabularyLearningService.getWord(WORD_ID)).thenReturn(WORD)
+
+        val card = service.getCard(USER_ID)
+
+        val rotationCard = assertIs<Card.RotationCard>(card)
+        assertEquals(WORD, rotationCard.word)
+        assertEquals(3, rotationCard.stage)
+        assertEquals(0, rotationCard.penaltyStep)
+        verify(vocabularyLearningService, never()).getWords(any(), anyOrNull(), any())
+        verify(learningDal, never()).findProgressWordIds(any(), any())
+    }
+
+    @Test
+    fun `returns new card for first word without progress`() {
+        stubNoDueProgress()
+        val wordWithProgress = word(1)
+        whenever(vocabularyLearningService.getWords(VOCABULARY_ID, null, NEW_WORDS_PAGE_SIZE))
+            .thenReturn(listOf(wordWithProgress, WORD))
+        whenever(learningDal.findProgressWordIds(USER_ID, listOf(1, WORD_ID))).thenReturn(listOf(1))
+
+        val card = service.getCard(USER_ID)
+
+        assertEquals(Card.NewCard(WORD, TranslationDirection.EN_RU), card)
+    }
+
+    @Test
+    fun `loads next page when all words on page have progress`() {
+        stubNoDueProgress()
+        val firstWord = word(1)
+        val secondWord = word(2)
+        whenever(vocabularyLearningService.getWords(VOCABULARY_ID, null, NEW_WORDS_PAGE_SIZE))
+            .thenReturn(listOf(firstWord, secondWord))
+        whenever(learningDal.findProgressWordIds(USER_ID, listOf(1, 2))).thenReturn(listOf(1, 2))
+        whenever(vocabularyLearningService.getWords(VOCABULARY_ID, 2, NEW_WORDS_PAGE_SIZE))
+            .thenReturn(listOf(WORD))
+        whenever(learningDal.findProgressWordIds(USER_ID, listOf(WORD_ID))).thenReturn(emptyList())
+
+        val card = service.getCard(USER_ID)
+
+        assertEquals(Card.NewCard(WORD, TranslationDirection.EN_RU), card)
+        verify(vocabularyLearningService).getWords(VOCABULARY_ID, 2, NEW_WORDS_PAGE_SIZE)
+    }
+
+    @Test
+    fun `returns null when vocabulary has no words`() {
+        stubNoDueProgress()
+        whenever(vocabularyLearningService.getWords(VOCABULARY_ID, null, NEW_WORDS_PAGE_SIZE))
+            .thenReturn(emptyList())
+
+        assertNull(service.getCard(USER_ID))
+
+        verify(learningDal, never()).findProgressWordIds(any(), any())
+    }
+
+    @Test
+    fun `returns null when all words have progress`() {
+        stubNoDueProgress()
+        val firstWord = word(1)
+        whenever(vocabularyLearningService.getWords(VOCABULARY_ID, null, NEW_WORDS_PAGE_SIZE))
+            .thenReturn(listOf(firstWord))
+        whenever(learningDal.findProgressWordIds(USER_ID, listOf(1))).thenReturn(listOf(1))
+        whenever(vocabularyLearningService.getWords(VOCABULARY_ID, 1, NEW_WORDS_PAGE_SIZE))
+            .thenReturn(emptyList())
+
+        assertNull(service.getCard(USER_ID))
+    }
+
+    private fun stubNoDueProgress() {
+        whenever(userLearningService.getSelectedVocabulary(USER_ID)).thenReturn(VOCABULARY_ID)
+        whenever(learningDal.findNextDueProgress(USER_ID, VOCABULARY_ID, NOW)).thenReturn(null)
+    }
+
     private fun stubWordAndVocabulary() {
         whenever(vocabularyLearningService.getWord(WORD_ID)).thenReturn(WORD)
         whenever(userLearningService.getSelectedVocabulary(USER_ID)).thenReturn(VOCABULARY_ID)
@@ -283,6 +365,7 @@ class LearningServiceImplTest {
         const val WORD_ID = 67
         const val VOCABULARY_ID = 3
         const val OTHER_VOCABULARY_ID = 4
+        const val NEW_WORDS_PAGE_SIZE = 50
 
         val NOW: Instant = Instant.parse("2026-01-15T12:00:00Z")
         val OLD_REVIEWED_AT: Instant = Instant.parse("2025-12-15T12:00:00Z")
@@ -295,6 +378,8 @@ class LearningServiceImplTest {
                 translation = "чувствовать",
                 type = WordType.VERB,
             )
+
+        fun word(id: Int): Word = WORD.copy(id = id, word = "word$id")
 
         fun inRotation(
             stage: Int,

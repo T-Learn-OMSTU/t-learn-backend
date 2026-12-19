@@ -147,6 +147,59 @@ class LearningJooqDaoTest {
         assertNull(learningDao.findForUpdate(wordId, userId))
     }
 
+    @Test
+    fun `findProgressWordIds returns only words with progress of given user`() {
+        val userId = insertUser()
+        val otherUserId = insertUser()
+        val vocabularyId = insertVocabulary()
+        val wordWithProgress = insertWord(vocabularyId)
+        val wordWithOtherUserProgress = insertWord(vocabularyId)
+        val wordWithoutProgress = insertWord(vocabularyId)
+        insertProgress(userId, wordWithProgress, vocabularyId)
+        insertProgress(otherUserId, wordWithOtherUserProgress, vocabularyId)
+
+        val result =
+            learningDao.findProgressWordIds(
+                userId,
+                listOf(wordWithProgress, wordWithOtherUserProgress, wordWithoutProgress),
+            )
+
+        assertEquals(listOf(wordWithProgress), result)
+    }
+
+    @Test
+    fun `findProgressWordIds returns empty list when no words have progress`() {
+        val userId = insertUser()
+        val vocabularyId = insertVocabulary()
+        val wordId = insertWord(vocabularyId)
+
+        assertEquals(emptyList(), learningDao.findProgressWordIds(userId, listOf(wordId)))
+    }
+
+    @Test
+    fun `findProgressWordIds returns empty list for empty word ids`() {
+        assertEquals(emptyList(), learningDao.findProgressWordIds(1, emptyList()))
+    }
+
+    private fun insertProgress(
+        userId: Int,
+        wordId: Int,
+        vocabularyId: Int,
+    ) {
+        learningDao.insert(
+            LearningProgressEntity(
+                userId = userId,
+                wordId = wordId,
+                vocabularyId = vocabularyId,
+                status = LearningStatusEntity.IN_ROTATION,
+                recoveryStep = 0,
+                rotationStage = 1,
+                nextReviewAt = NEXT_REVIEW_AT,
+                lastReviewedAt = LAST_REVIEWED_AT,
+            ),
+        )
+    }
+
     private fun insertUser(): Int =
         dsl
             .insertInto(USERS)

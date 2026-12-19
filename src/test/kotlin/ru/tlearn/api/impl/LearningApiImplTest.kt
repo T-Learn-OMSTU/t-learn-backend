@@ -13,16 +13,25 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder
 import ru.tlearn.api.model.AnswerRequest
 import ru.tlearn.api.model.AnswerResponse
+import ru.tlearn.api.model.Card
+import ru.tlearn.api.model.NewCard
+import ru.tlearn.api.model.RotationCard
+import ru.tlearn.api.model.Word
 import ru.tlearn.service.LearningService
 import ru.tlearn.service.model.AnswerParams
 import ru.tlearn.service.model.AnswerResult
 import ru.tlearn.service.model.LearningAction
 import ru.tlearn.service.model.LearningStageConflictException
 import ru.tlearn.service.model.LearningStatus
+import ru.tlearn.service.model.TranslationDirection
+import ru.tlearn.service.model.WordType
 import java.time.Instant
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.test.assertSame
+import ru.tlearn.service.model.Card as ServiceCard
+import ru.tlearn.service.model.Word as ServiceWord
 
 class LearningApiImplTest {
     private val learningService = mock<LearningService>()
@@ -94,6 +103,74 @@ class LearningApiImplTest {
 
         assertSame(exception, thrown)
     }
+
+    @Test
+    fun `returns mapped new card for authenticated user`() {
+        val word = serviceWord()
+        whenever(learningService.getCard(USER_ID))
+            .thenReturn(ServiceCard.NewCard(word, TranslationDirection.EN_RU))
+
+        val response = api.getLearningNextCard()
+
+        assertEquals(HttpStatus.OK, response.statusCode)
+        assertEquals(
+            NewCard(
+                direction = Card.Direction.EN_RU,
+                word = apiWord(),
+            ),
+            response.body,
+        )
+        verify(learningService).getCard(USER_ID)
+    }
+
+    @Test
+    fun `returns mapped rotation card for authenticated user`() {
+        val word = serviceWord()
+        whenever(learningService.getCard(USER_ID))
+            .thenReturn(ServiceCard.RotationCard(word, TranslationDirection.RU_EN, stage = 3, penaltyStep = 1))
+
+        val response = api.getLearningNextCard()
+
+        assertEquals(HttpStatus.OK, response.statusCode)
+        assertEquals(
+            RotationCard(
+                direction = Card.Direction.RU_EN,
+                word = apiWord(),
+                stage = 3,
+                totalStages = 6,
+                penaltyStep = 1,
+            ),
+            response.body,
+        )
+    }
+
+    @Test
+    fun `returns no content when there is no card to show`() {
+        whenever(learningService.getCard(USER_ID)).thenReturn(null)
+
+        val response = api.getLearningNextCard()
+
+        assertEquals(HttpStatus.NO_CONTENT, response.statusCode)
+        assertNull(response.body)
+    }
+
+    private fun serviceWord(): ServiceWord =
+        ServiceWord(
+            id = WORD_ID,
+            word = "feel",
+            transcription = "fiːl",
+            translation = "чувствовать",
+            type = WordType.VERB,
+        )
+
+    private fun apiWord(): Word =
+        Word(
+            id = WORD_ID,
+            word = "feel",
+            transcription = "fiːl",
+            translation = "чувствовать",
+            type = Word.Type.VERB,
+        )
 
     private fun authenticate(principal: Any) {
         val authentication = UsernamePasswordAuthenticationToken(principal, null, emptyList())

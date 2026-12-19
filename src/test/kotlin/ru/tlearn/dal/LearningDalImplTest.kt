@@ -127,6 +127,17 @@ class LearningDalImplTest {
         verify(transactionManager, never()).commit(any())
     }
 
+    @Test
+    fun `findProgressWordIds delegates to dao`() {
+        val wordIds = listOf(WORD_ID, 68, 69)
+        whenever(learningDao.findProgressWordIds(USER_ID, wordIds)).thenReturn(listOf(68))
+
+        val result = learningDal.findProgressWordIds(USER_ID, wordIds)
+
+        assertEquals(listOf(68), result)
+        verify(learningDao).findProgressWordIds(USER_ID, wordIds)
+    }
+
     private fun entityFrom(progress: LearningProgress): LearningProgressEntity =
         LearningMapper.mapToLearningEntity(WORD_ID, USER_ID, VOCABULARY_ID, progress)
 
