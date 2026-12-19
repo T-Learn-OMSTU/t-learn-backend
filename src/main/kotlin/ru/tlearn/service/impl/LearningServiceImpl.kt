@@ -1,4 +1,3 @@
 package ru.tlearn.service.impl
 
-class LearningServiceImpl {
-}
+class LearningServiceImpl

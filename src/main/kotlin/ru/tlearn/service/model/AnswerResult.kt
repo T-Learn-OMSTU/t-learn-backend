@@ -1,10 +1,10 @@
 package ru.tlearn.service.model
 
-import java.time.OffsetDateTime
+import java.time.Instant
 
 data class AnswerResult(
     val id: Long,
-    val status: AnswerStatus,
+    val status: LearningStatus,
     val stage: Int,
-    val dueAt: OffsetDateTime?,
+    val dueAt: Instant?,
 )

@@ -13,9 +13,12 @@ import ru.tlearn.service.LearningService
 
 @RestController
 class LearningApiImpl(
-    private val learningService: LearningService
+    private val learningService: LearningService,
 ) : LearningApi {
-    override fun answerLearningWord(wordId: Long, answerRequest: AnswerRequest): ResponseEntity<AnswerResponse> {
+    override fun answerLearningWord(
+        wordId: Long,
+        answerRequest: AnswerRequest,
+    ): ResponseEntity<AnswerResponse> {
         val result = learningService.answerLearningWord(wordId, mapAnswerRequestToService(answerRequest))
 
         return ResponseEntity.ok(mapAnswerServiceToResponse(result))
