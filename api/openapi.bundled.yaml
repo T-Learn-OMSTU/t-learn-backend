@@ -1456,12 +1456,12 @@ components:
       type: object
       description: Актуальное состояние прогресса по слову после обработки ответа.
       required:
-        - id
+        - wordId
         - status
         - stage
         - dueAt
       properties:
-        id:
+        wordId:
           type: integer
           format: int32
           example: 12345

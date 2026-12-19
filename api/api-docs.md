@@ -4288,7 +4288,7 @@ func main() {
 
 ```json
 {
-  "id": 12345,
+  "wordId": 12345,
   "status": "IN_ROTATION",
   "stage": 4,
   "dueAt": "2026-11-19T10:30:00Z"
@@ -6142,7 +6142,7 @@ xor
 
 ```json
 {
-  "id": 12345,
+  "wordId": 12345,
   "status": "IN_ROTATION",
   "stage": 4,
   "dueAt": "2026-11-19T10:30:00Z"
@@ -6156,7 +6156,7 @@ xor
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|id|integer(int32)|true|none|none|
+|wordId|integer(int32)|true|none|none|
 |status|string|true|none|none|
 |stage|integer(int32)|true|none|none|
 |dueAt|string(date-time)¦null|true|none|Когда карточка дозреет к показу. null для KNOWN, LEARNED.|
