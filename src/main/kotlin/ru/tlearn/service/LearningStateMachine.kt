@@ -3,6 +3,7 @@ package ru.tlearn.service
 import ru.tlearn.service.model.LearningAction
 import ru.tlearn.service.model.LearningActionNotAllowedException
 import ru.tlearn.service.model.LearningProgress
+import ru.tlearn.service.model.LearningStage
 import ru.tlearn.service.model.LearningStageConflictException
 import ru.tlearn.service.model.LearningStatus
 import java.time.Duration
@@ -10,9 +11,6 @@ import java.time.Instant
 import java.time.ZoneOffset
 
 object LearningStateMachine {
-    private const val MIN_STAGE = 1
-    private const val MAX_STAGE = 6
-
     private val penaltyFirst: Duration = Duration.ofMinutes(5)
     private val penaltySecond: Duration = Duration.ofHours(1)
 
@@ -47,7 +45,7 @@ object LearningStateMachine {
 
         if (
             current.rotationStage == null ||
-            current.rotationStage !in MIN_STAGE..MAX_STAGE ||
+            current.rotationStage !in LearningStage.MIN..LearningStage.MAX ||
             current.recoveryStep == null ||
             current.recoveryStep !in 0..2 ||
             current.nextReviewAt == null
@@ -134,10 +132,10 @@ object LearningStateMachine {
         stage: Int,
         now: Instant,
     ): LearningProgress {
-        if (stage == MAX_STAGE) {
+        if (stage == LearningStage.MAX) {
             return LearningProgress(
                 status = LearningStatus.LEARNED,
-                rotationStage = MAX_STAGE,
+                rotationStage = LearningStage.MAX,
                 recoveryStep = null,
                 nextReviewAt = null,
                 lastReviewedAt = now,

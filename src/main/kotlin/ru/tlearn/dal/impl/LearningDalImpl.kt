@@ -6,6 +6,7 @@ import ru.tlearn.dal.mapper.LearningMapper
 import ru.tlearn.dao.LearningDao
 import ru.tlearn.dao.model.LearningProgressEntity
 import ru.tlearn.service.model.LearningProgress
+import java.time.Instant
 
 class LearningDalImpl(
     private val learningDao: LearningDao,
@@ -40,6 +41,20 @@ class LearningDalImpl(
         return learningDao.insert(entity)
             ?: updateAfterInsertConflict(userId, wordId, vocabularyId, transition)
     }
+
+    override fun findNextDueProgress(
+        userId: Int,
+        vocabularyId: Int,
+        now: Instant,
+    ): Pair<Int, LearningProgress>? =
+        learningDao.findNextDueProgress(userId, vocabularyId, now)?.let { entity ->
+            entity.wordId to LearningMapper.mapToLearningProgress(entity)
+        }
+
+    override fun findProgressWordIds(
+        userId: Int,
+        wordIds: List<Int>,
+    ): List<Int> = learningDao.findProgressWordIds(userId, wordIds)
 
     private fun updateAfterInsertConflict(
         userId: Int,

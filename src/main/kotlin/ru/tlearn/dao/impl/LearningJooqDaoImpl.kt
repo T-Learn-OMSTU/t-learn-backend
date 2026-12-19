@@ -4,7 +4,9 @@ import org.jooq.DSLContext
 import ru.tlearn.dao.LearningDao
 import ru.tlearn.dao.mapper.LearningJooqMapper
 import ru.tlearn.dao.model.LearningProgressEntity
+import ru.tlearn.dao.model.LearningStatusEntity
 import ru.tlearn.jooq.tables.references.USER_WORD_PROGRESS
+import java.time.Instant
 
 class LearningJooqDaoImpl(
     private val dsl: DSLContext,
@@ -59,5 +61,43 @@ class LearningJooqDaoImpl(
             .fetchOne()
             ?.let(LearningJooqMapper::mapToLearningEntity)
             ?: error("Failed to update user_word_progress")
+    }
+
+    override fun findNextDueProgress(
+        userId: Int,
+        vocabularyId: Int,
+        now: Instant,
+    ): LearningProgressEntity? {
+        val nowOffset = LearningJooqMapper.mapToOffsetDateTime(now)
+
+        return dsl
+            .selectFrom(USER_WORD_PROGRESS)
+            .where(USER_WORD_PROGRESS.USER_ID.eq(userId))
+            .and(USER_WORD_PROGRESS.VOCABULARY_ID.eq(vocabularyId))
+            .and(
+                USER_WORD_PROGRESS.STATUS
+                    .eq(LearningJooqMapper.mapToStatus(LearningStatusEntity.IN_ROTATION))
+                    .and(USER_WORD_PROGRESS.NEXT_REVIEW_AT.le(nowOffset)),
+            ).orderBy(USER_WORD_PROGRESS.NEXT_REVIEW_AT.asc(), USER_WORD_PROGRESS.WORD_ID.asc())
+            .limit(1)
+            .fetchOne()
+            ?.let(LearningJooqMapper::mapToLearningEntity)
+    }
+
+    override fun findProgressWordIds(
+        userId: Int,
+        wordIds: List<Int>,
+    ): List<Int> {
+        if (wordIds.isEmpty()) {
+            return emptyList()
+        }
+
+        return dsl
+            .select(USER_WORD_PROGRESS.WORD_ID)
+            .from(USER_WORD_PROGRESS)
+            .where(USER_WORD_PROGRESS.USER_ID.eq(userId))
+            .and(USER_WORD_PROGRESS.WORD_ID.`in`(wordIds))
+            .fetch(USER_WORD_PROGRESS.WORD_ID)
+            .filterNotNull()
     }
 }
