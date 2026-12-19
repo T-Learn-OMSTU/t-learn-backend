@@ -6,7 +6,7 @@ required:
 properties:
   userId:
     type: integer
-    format: int64
+    format: int32
   memorizedPerDay:
     $ref: './MemorizedPerDayResponse.yaml'
   vocabularies:
@@ -21,4 +21,4 @@ properties:
           properties:
             vocabularyId:
               type: integer
-              format: int64
+              format: int32

@@ -5,7 +5,7 @@ required:
 properties:
   vocabularyId:
     type: integer
-    format: int64
+    format: int32
     nullable: true
     description: null — пользователь ещё не делал выбор
     example: 1

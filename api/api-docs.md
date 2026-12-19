@@ -1010,7 +1010,7 @@ func main() {
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|vocabularyId|path|integer(int64)|true|Идентификатор словаря|
+|vocabularyId|path|integer(int32)|true|Идентификатор словаря|
 
 > Example responses
 
@@ -1212,7 +1212,7 @@ func main() {
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|userId|path|integer(int64)|true|Идентификатор пользователя|
+|userId|path|integer(int32)|true|Идентификатор пользователя|
 |from|query|string(date)|false|Начало периода (включительно)|
 |to|query|string(date)|false|Конец периода (включительно)|
 
@@ -1892,7 +1892,7 @@ func main() {
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|vocabularyId|path|integer(int64)|true|Идентификатор словаря|
+|vocabularyId|path|integer(int32)|true|Идентификатор словаря|
 |body|body|[AdminUpdateVocabularyRequest](#schemaadminupdatevocabularyrequest)|true|none|
 
 > Example responses
@@ -2113,7 +2113,7 @@ func main() {
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|vocabularyId|path|integer(int64)|true|Идентификатор удаляемого словаря|
+|vocabularyId|path|integer(int32)|true|Идентификатор удаляемого словаря|
 
 > Example responses
 
@@ -2313,7 +2313,7 @@ func main() {
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|vocabularyId|path|integer(int64)|true|Идентификатор выгружаемого словаря|
+|vocabularyId|path|integer(int32)|true|Идентификатор выгружаемого словаря|
 
 > Example responses
 
@@ -2517,7 +2517,7 @@ func main() {
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|vocabularyId|path|integer(int64)|true|Идентификатор словаря|
+|vocabularyId|path|integer(int32)|true|Идентификатор словаря|
 |page|query|integer(int32)|false|Номер страницы, нумерация с 1|
 |size|query|integer(int32)|false|Размер страницы; больше 100 записей за раз запросить нельзя|
 |search|query|string|false|Подстрока для поиска по word или translation, без учёта регистра|
@@ -2772,7 +2772,7 @@ func main() {
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|vocabularyId|path|integer(int64)|true|Идентификатор словаря, в который добавляется слово|
+|vocabularyId|path|integer(int32)|true|Идентификатор словаря, в который добавляется слово|
 |body|body|[AdminCreateWordRequest](#schemaadmincreatewordrequest)|true|none|
 
 > Example responses
@@ -3028,7 +3028,7 @@ func main() {
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|wordId|path|integer(int64)|true|Идентификатор слова|
+|wordId|path|integer(int32)|true|Идентификатор слова|
 |body|body|[AdminUpdateWordRequest](#schemaadminupdatewordrequest)|true|none|
 
 > Example responses
@@ -3261,7 +3261,7 @@ func main() {
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|wordId|path|integer(int64)|true|Идентификатор удаляемого слова|
+|wordId|path|integer(int32)|true|Идентификатор удаляемого слова|
 
 > Example responses
 
@@ -3494,7 +3494,7 @@ Status Code **200**
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
 |*anonymous*|[[VocabularySummary](#schemavocabularysummary)]|false|none|[Словарь в каталоге - набор слов для обучения]|
-|» id|integer(int64)|true|none|Идентификатор словаря|
+|» id|integer(int32)|true|none|Идентификатор словаря|
 |» name|string|true|none|Название словаря, отображается пользователю при выборе|
 |» wordsCount|integer(int32)|true|none|Количество слов в словаре|
 
@@ -4279,7 +4279,7 @@ func main() {
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|wordId|path|integer(int64)|true|Слово, по которому отправляется ответ (из карточки).|
+|wordId|path|integer(int32)|true|Слово, по которому отправляется ответ (из карточки).|
 |body|body|[AnswerRequest](#schemaanswerrequest)|true|none|
 
 > Example responses
@@ -4508,7 +4508,7 @@ func main() {
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|vocabularyId|path|integer(int64)|true|Словарь, по которому сбрасывается прогресс.|
+|vocabularyId|path|integer(int32)|true|Словарь, по которому сбрасывается прогресс.|
 
 > Example responses
 
@@ -5115,7 +5115,7 @@ func main() {
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|userId|path|integer(int64)|true|Идентификатор пользователя|
+|userId|path|integer(int32)|true|Идентификатор пользователя|
 
 > Example responses
 
@@ -5352,7 +5352,7 @@ func main() {
 
 |Name|In|Type|Required|Description|
 |---|---|---|---|---|
-|userId|path|integer(int64)|true|Идентификатор пользователя, которому меняют роль|
+|userId|path|integer(int32)|true|Идентификатор пользователя, которому меняют роль|
 |body|body|[AdminUserUpdateRoleRequest](#schemaadminuserupdaterolerequest)|true|none|
 
 > Example responses
@@ -5631,7 +5631,7 @@ bearerAuth
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|userId|integer(int64)|true|none|none|
+|userId|integer(int32)|true|none|none|
 |memorizedPerDay|[MemorizedPerDayResponse](#schemamemorizedperdayresponse)|true|none|none|
 |vocabularies|[allOf]|true|none|Статистика по словарям, с которыми пользователь работал|
 
@@ -5646,7 +5646,7 @@ and
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
 |» *anonymous*|object|false|none|none|
-|»» vocabularyId|integer(int64)|true|none|none|
+|»» vocabularyId|integer(int32)|true|none|none|
 
 <h2 id="tocS_VocabularySummary">VocabularySummary</h2>
 <!-- backwards compatibility -->
@@ -5670,7 +5670,7 @@ and
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|id|integer(int64)|true|none|Идентификатор словаря|
+|id|integer(int32)|true|none|Идентификатор словаря|
 |name|string|true|none|Название словаря, отображается пользователю при выборе|
 |wordsCount|integer(int32)|true|none|Количество слов в словаре|
 
@@ -5720,7 +5720,7 @@ and
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|id|integer(int64)|true|none|Идентификатор слова|
+|id|integer(int32)|true|none|Идентификатор слова|
 |word|string|true|none|Английское написание слова|
 |transcription|string|true|none|Транскрипция английского слова|
 |translation|string|true|none|Перевод на русский|
@@ -5868,7 +5868,7 @@ and
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|vocabularyId|integer(int64)¦null|true|none|null — пользователь ещё не делал выбор|
+|vocabularyId|integer(int32)¦null|true|none|null — пользователь ещё не делал выбор|
 
 <h2 id="tocS_UpdateSelectedVocabularyRequest">UpdateSelectedVocabularyRequest</h2>
 <!-- backwards compatibility -->
@@ -5890,7 +5890,7 @@ and
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|vocabularyId|integer(int64)|true|none|Идентификатор словаря, который станет активным для пользователя|
+|vocabularyId|integer(int32)|true|none|Идентификатор словаря, который станет активным для пользователя|
 
 <h2 id="tocS_AdminUserSummary">AdminUserSummary</h2>
 <!-- backwards compatibility -->
@@ -5914,7 +5914,7 @@ and
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|id|integer(int64)|true|none|Идентификатор пользователя|
+|id|integer(int32)|true|none|Идентификатор пользователя|
 |email|string(email)|true|none|Рабочая почта, на которую пользователь проходит OTP-авторизацию|
 |role|string|true|none|Роль пользователя|
 
@@ -6156,7 +6156,7 @@ xor
 
 |Name|Type|Required|Restrictions|Description|
 |---|---|---|---|---|
-|id|integer(int64)|true|none|none|
+|id|integer(int32)|true|none|none|
 |status|string|true|none|none|
 |stage|integer(int32)|true|none|none|
 |dueAt|string(date-time)¦null|true|none|Когда карточка дозреет к показу. null для KNOWN, LEARNED.|

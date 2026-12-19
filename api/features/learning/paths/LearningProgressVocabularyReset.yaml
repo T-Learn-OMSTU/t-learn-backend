@@ -10,7 +10,7 @@ post:
       description: Словарь, по которому сбрасывается прогресс.
       schema:
         type: integer
-        format: int64
+        format: int32
   responses:
     '200':
       description: Прогресс по словарю сброшен.

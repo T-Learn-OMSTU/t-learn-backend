@@ -10,7 +10,7 @@ get:
       required: true
       schema:
         type: integer
-        format: int64
+        format: int32
       description: Идентификатор пользователя
       example: 42
   responses:

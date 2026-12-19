@@ -10,7 +10,7 @@ get:
       description: Идентификатор выгружаемого словаря
       schema:
         type: integer
-        format: int64
+        format: int32
       example: 1
   responses:
     '200':

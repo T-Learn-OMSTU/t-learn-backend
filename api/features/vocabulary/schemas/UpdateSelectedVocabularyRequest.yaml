@@ -5,6 +5,6 @@ required:
 properties:
   vocabularyId:
     type: integer
-    format: int64
+    format: int32
     description: Идентификатор словаря, который станет активным для пользователя
     example: 1
