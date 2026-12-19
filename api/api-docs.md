@@ -6038,7 +6038,7 @@ and
     "type": "NOUN"
   },
   "stage": 3,
-  "totalStages": 8,
+  "totalStages": 6,
   "penaltyStep": 0
 }
 
@@ -6158,7 +6158,7 @@ xor
 |---|---|---|---|---|
 |wordId|integer(int32)|true|none|none|
 |status|string|true|none|none|
-|stage|integer(int32)|true|none|none|
+|stage|integer(int32)¦null|true|none|Текущий этап повторения. null для статуса KNOWN.|
 |dueAt|string(date-time)¦null|true|none|Когда карточка дозреет к показу. null для KNOWN, LEARNED.|
 
 #### Enumerated Values
