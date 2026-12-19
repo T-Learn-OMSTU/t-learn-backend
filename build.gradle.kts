@@ -129,7 +129,8 @@ openApiGenerate {
     generatorName.set("kotlin-spring")
     inputSpec.set("$rootDir/api/openapi.yaml")
     outputDir.set(layout.buildDirectory.dir("generated-src/openapi").map { it.asFile.path })
-
+    typeMappings.put("DateTime", "Instant")
+    importMappings.put("Instant", "java.time.Instant")
     apiPackage.set("ru.tlearn.api")
     modelPackage.set("ru.tlearn.api.model")
     invokerPackage.set("ru.tlearn.api.invoker")
