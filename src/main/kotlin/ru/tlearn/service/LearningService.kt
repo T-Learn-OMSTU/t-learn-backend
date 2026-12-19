@@ -5,7 +5,8 @@ import ru.tlearn.service.model.AnswerResult
 
 interface LearningService {
     fun answerLearningWord(
-        wordId: Long,
-        answerRequest: AnswerParams,
+        wordId: Int,
+        userId: Int,
+        answerParams: AnswerParams,
     ): AnswerResult
 }

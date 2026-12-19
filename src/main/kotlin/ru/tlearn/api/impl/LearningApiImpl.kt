@@ -9,6 +9,7 @@ import ru.tlearn.api.model.AnswerRequest
 import ru.tlearn.api.model.AnswerResponse
 import ru.tlearn.api.model.Card
 import ru.tlearn.api.model.ResetProgressResponse
+import ru.tlearn.api.security.SecurityContextHelper
 import ru.tlearn.service.LearningService
 
 @RestController
@@ -16,10 +17,11 @@ class LearningApiImpl(
     private val learningService: LearningService,
 ) : LearningApi {
     override fun answerLearningWord(
-        wordId: Long,
+        wordId: Int,
         answerRequest: AnswerRequest,
     ): ResponseEntity<AnswerResponse> {
-        val result = learningService.answerLearningWord(wordId, mapAnswerRequestToService(answerRequest))
+        val userId = SecurityContextHelper.currentUserId()
+        val result = learningService.answerLearningWord(wordId, userId, mapAnswerRequestToService(answerRequest))
 
         return ResponseEntity.ok(mapAnswerServiceToResponse(result))
     }
@@ -32,7 +34,7 @@ class LearningApiImpl(
         TODO("Not yet implemented")
     }
 
-    override fun resetLearningVocabularyProgress(vocabularyId: Long): ResponseEntity<ResetProgressResponse> {
+    override fun resetLearningVocabularyProgress(vocabularyId: Int): ResponseEntity<ResetProgressResponse> {
         TODO("Not yet implemented")
     }
 }

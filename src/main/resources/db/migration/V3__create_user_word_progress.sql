@@ -1,3 +1,9 @@
+CREATE TYPE learning_status AS ENUM (
+    'KNOWN',
+    'IN_ROTATION',
+    'LEARNED'
+);
+
 CREATE TABLE user_word_progress (
     id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 
@@ -5,7 +11,7 @@ CREATE TABLE user_word_progress (
     word_id INT NOT NULL,
     vocabulary_id INT NOT NULL,
 
-    status TEXT NOT NULL,
+    status learning_status NOT NULL,
     rotation_stage INT,
     recovery_step INT,
 
@@ -29,9 +35,6 @@ CREATE TABLE user_word_progress (
 
     CONSTRAINT uq_user_word_progress_user_word
         UNIQUE (user_id, word_id),
-
-    CONSTRAINT chk_user_word_progress_status
-        CHECK (status IN ('KNOWN', 'IN_ROTATION', 'LEARNED')),
 
     CONSTRAINT chk_user_word_progress_rotation_stage
         CHECK (

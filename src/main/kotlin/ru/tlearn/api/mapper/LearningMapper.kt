@@ -31,7 +31,7 @@ object LearningMapper {
 
     fun mapAnswerServiceToResponse(answerResult: AnswerResult): AnswerResponse =
         AnswerResponse(
-            id = answerResult.id,
+            wordId = answerResult.wordId,
             status = mapToResponseStatus(answerResult.status),
             stage = answerResult.stage,
             dueAt = answerResult.dueAt,
