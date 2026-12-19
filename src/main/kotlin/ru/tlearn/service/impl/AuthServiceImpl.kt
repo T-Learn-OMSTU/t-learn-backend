@@ -87,7 +87,7 @@ class AuthServiceImpl(
         )
     }
 
-    override fun resolveUserId(rawToken: String): String? {
+    override fun resolveUserId(rawToken: String): Int? {
         val tokenHash = hasher.hmacHash(rawToken)
 
         return authDal.findUserIdByTokenHash(tokenHash)

@@ -28,7 +28,7 @@ class TokenAuthFilter(
 
             if (rawToken != null) {
                 try {
-                    val userId = authService.resolveUserId(rawToken)?.takeIf { it.isNotBlank() }
+                    val userId = authService.resolveUserId(rawToken)
 
                     if (userId != null) {
                         val authentication =

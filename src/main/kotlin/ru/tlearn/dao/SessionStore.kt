@@ -9,5 +9,5 @@ interface SessionStore {
         sessionTtl: Duration,
     )
 
-    fun findByTokenHash(tokenHash: String): String?
+    fun findByTokenHash(tokenHash: String): Int?
 }

@@ -12,5 +12,5 @@ interface AuthService {
 
     fun verify(verifyParams: VerifyParams): VerifyResult
 
-    fun resolveUserId(rawToken: String): String?
+    fun resolveUserId(rawToken: String): Int?
 }

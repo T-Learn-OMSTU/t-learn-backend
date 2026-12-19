@@ -39,5 +39,5 @@ interface AuthDal {
         sessionTtl: Duration,
     )
 
-    fun findUserIdByTokenHash(tokenHash: String): String?
+    fun findUserIdByTokenHash(tokenHash: String): Int?
 }
