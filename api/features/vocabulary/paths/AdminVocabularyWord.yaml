@@ -11,7 +11,7 @@ get:
       description: Идентификатор словаря
       schema:
         type: integer
-        format: int64
+        format: int32
       example: 1
     - name: page
       in: query
@@ -78,7 +78,7 @@ post:
       description: Идентификатор словаря, в который добавляется слово
       schema:
         type: integer
-        format: int64
+        format: int32
       example: 1
   requestBody:
     required: true

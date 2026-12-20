@@ -174,7 +174,7 @@ paths:
           required: true
           schema:
             type: integer
-            format: int64
+            format: int32
           description: Идентификатор словаря
           example: 42
       responses:
@@ -200,7 +200,7 @@ paths:
           required: true
           schema:
             type: integer
-            format: int64
+            format: int32
           description: Идентификатор пользователя
           example: 42
         - name: from
@@ -326,7 +326,7 @@ paths:
           description: Идентификатор словаря
           schema:
             type: integer
-            format: int64
+            format: int32
           example: 1
       requestBody:
         required: true
@@ -371,7 +371,7 @@ paths:
           description: Идентификатор удаляемого словаря
           schema:
             type: integer
-            format: int64
+            format: int32
           example: 1
       responses:
         '204':
@@ -405,7 +405,7 @@ paths:
           description: Идентификатор выгружаемого словаря
           schema:
             type: integer
-            format: int64
+            format: int32
           example: 1
       responses:
         '200':
@@ -445,7 +445,7 @@ paths:
           description: Идентификатор словаря
           schema:
             type: integer
-            format: int64
+            format: int32
           example: 1
         - name: page
           in: query
@@ -512,7 +512,7 @@ paths:
           description: Идентификатор словаря, в который добавляется слово
           schema:
             type: integer
-            format: int64
+            format: int32
           example: 1
       requestBody:
         required: true
@@ -570,7 +570,7 @@ paths:
           description: Идентификатор слова
           schema:
             type: integer
-            format: int64
+            format: int32
           example: 12345
       requestBody:
         required: true
@@ -627,7 +627,7 @@ paths:
           description: Идентификатор удаляемого слова
           schema:
             type: integer
-            format: int64
+            format: int32
           example: 12345
       responses:
         '204':
@@ -766,7 +766,7 @@ paths:
           required: true
           schema:
             type: integer
-            format: int64
+            format: int32
           description: Идентификатор пользователя
           example: 42
       responses:
@@ -796,7 +796,7 @@ paths:
           required: true
           schema:
             type: integer
-            format: int64
+            format: int32
           description: Идентификатор пользователя, которому меняют роль
           example: 42
       requestBody:
@@ -865,7 +865,7 @@ paths:
           description: Слово, по которому отправляется ответ (из карточки).
           schema:
             type: integer
-            format: int64
+            format: int32
       requestBody:
         required: true
         content:
@@ -915,7 +915,7 @@ paths:
           description: Словарь, по которому сбрасывается прогресс.
           schema:
             type: integer
-            format: int64
+            format: int32
       responses:
         '200':
           description: Прогресс по словарю сброшен.
@@ -1100,7 +1100,7 @@ components:
       properties:
         userId:
           type: integer
-          format: int64
+          format: int32
         memorizedPerDay:
           $ref: '#/components/schemas/MemorizedPerDayResponse'
         vocabularies:
@@ -1115,7 +1115,7 @@ components:
                 properties:
                   vocabularyId:
                     type: integer
-                    format: int64
+                    format: int32
     VocabularySummary:
       type: object
       description: Словарь в каталоге - набор слов для обучения
@@ -1126,7 +1126,7 @@ components:
       properties:
         id:
           type: integer
-          format: int64
+          format: int32
           description: Идентификатор словаря
           example: 1
         name:
@@ -1161,7 +1161,7 @@ components:
       properties:
         id:
           type: integer
-          format: int64
+          format: int32
           description: Идентификатор слова
           example: 67
         word:
@@ -1281,7 +1281,7 @@ components:
       properties:
         vocabularyId:
           type: integer
-          format: int64
+          format: int32
           nullable: true
           description: null — пользователь ещё не делал выбор
           example: 1
@@ -1293,7 +1293,7 @@ components:
       properties:
         vocabularyId:
           type: integer
-          format: int64
+          format: int32
           description: Идентификатор словаря, который станет активным для пользователя
           example: 1
     AdminUserSummary:
@@ -1306,7 +1306,7 @@ components:
       properties:
         id:
           type: integer
-          format: int64
+          format: int32
           description: Идентификатор пользователя
           example: 42
         email:
@@ -1407,14 +1407,16 @@ components:
           type: integer
           format: int32
           minimum: 1
-          maximum: 8
+          maximum: 6
           description: Текущий этап повторения (отображается в углу карточки)
           example: 3
         totalStages:
           type: integer
           format: int32
+          minimum: 1
+          maximum: 6
           description: Всего этапов повторения до статуса «выучено»
-          example: 8
+          example: 6
         penaltyStep:
           type: integer
           format: int32
@@ -1450,20 +1452,20 @@ components:
           type: integer
           format: int32
           minimum: 1
-          maximum: 8
+          maximum: 6
           example: 3
     AnswerResponse:
       type: object
       description: Актуальное состояние прогресса по слову после обработки ответа.
       required:
-        - id
+        - wordId
         - status
         - stage
         - dueAt
       properties:
-        id:
+        wordId:
           type: integer
-          format: int64
+          format: int32
           example: 12345
         status:
           type: string
@@ -1475,8 +1477,10 @@ components:
         stage:
           type: integer
           format: int32
-          minimum: 0
-          maximum: 8
+          nullable: true
+          minimum: 1
+          maximum: 6
+          description: Текущий этап повторения. null для статуса KNOWN.
           example: 4
         dueAt:
           type: string

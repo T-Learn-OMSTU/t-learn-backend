@@ -1,14 +1,14 @@
 type: object
 description: Актуальное состояние прогресса по слову после обработки ответа.
 required:
-  - id
+  - wordId
   - status
   - stage
   - dueAt
 properties:
-  id:
+  wordId:
     type: integer
-    format: int64
+    format: int32
     example: 12345
   status:
     type: string
@@ -20,8 +20,10 @@ properties:
   stage:
     type: integer
     format: int32
-    minimum: 0
-    maximum: 8
+    nullable: true
+    minimum: 1
+    maximum: 6
+    description: Текущий этап повторения. null для статуса KNOWN.
     example: 4
   dueAt:
     type: string

@@ -225,6 +225,15 @@ class OtpRedisDaoImplTest {
 
         assertEquals("42", redisTemplate.opsForValue().get(OtpKeys.sessionKey(tokenHash)))
         assertTrue(ttlMillis(OtpKeys.sessionKey(tokenHash)) in 1..Duration.ofMinutes(5).toMillis())
+        assertEquals(42, dao.findByTokenHash(tokenHash))
+    }
+
+    @Test
+    fun `returns null when stored session user id is not numeric`() {
+        val tokenHash = "hashed-token"
+        redisTemplate.opsForValue().set(OtpKeys.sessionKey(tokenHash), "corrupted")
+
+        assertNull(dao.findByTokenHash(tokenHash))
     }
 
     private fun ttlMillis(key: String): Long = redisTemplate.getExpire(key, TimeUnit.MILLISECONDS)

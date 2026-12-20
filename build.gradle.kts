@@ -52,7 +52,7 @@ dependencies {
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-    jooqCodegen("org.postgresql:postgresql:42.7.14")
+    jooqCodegen("org.jooq:jooq-meta-extensions:3.21.10")
 }
 
 kotlin {
@@ -81,28 +81,31 @@ tasks.withType<Test> {
     useJUnitPlatform()
 }
 
-val dbUrl =
-    System.getenv("DB_URL")
-        ?: "jdbc:postgresql://localhost:${System.getenv("DB_PORT") ?: "5432"}/${System.getenv("DB_NAME") ?: "tlearn"}"
-val dbUser = System.getenv("DB_USER") ?: "postgres"
-val dbPassword = System.getenv("DB_PASSWORD") ?: "postgres"
-
 jooq {
     configuration {
-        jdbc {
-            driver = "org.postgresql.Driver"
-            url = dbUrl
-            user = dbUser
-            password = dbPassword
-        }
 
         generator {
             name = "org.jooq.codegen.KotlinGenerator"
 
             database {
-                name = "org.jooq.meta.postgres.PostgresDatabase"
-                inputSchema = "public"
+                name = "org.jooq.meta.extensions.ddl.DDLDatabase"
+                inputSchema = "PUBLIC"
                 includes = ".*"
+
+                properties {
+                    property {
+                        key = "scripts"
+                        value = "src/main/resources/db/migration/*.sql"
+                    }
+                    property {
+                        key = "sort"
+                        value = "flyway"
+                    }
+                    property {
+                        key = "defaultNameCase"
+                        value = "lower"
+                    }
+                }
             }
 
             generate {
@@ -119,9 +122,6 @@ jooq {
 }
 
 flyway {
-    url = dbUrl
-    user = dbUser
-    password = dbPassword
     locations = arrayOf("filesystem:src/main/resources/db/migration")
 }
 
@@ -129,7 +129,11 @@ openApiGenerate {
     generatorName.set("kotlin-spring")
     inputSpec.set("$rootDir/api/openapi.yaml")
     outputDir.set(layout.buildDirectory.dir("generated-src/openapi").map { it.asFile.path })
-
+    typeMappings.put("DateTime", "Instant")
+    importMappings.put("Instant", "java.time.Instant")
+    schemaMappings.put("Card", "ru.tlearn.api.model.Card")
+    schemaMappings.put("NewCard", "ru.tlearn.api.model.NewCard")
+    schemaMappings.put("RotationCard", "ru.tlearn.api.model.RotationCard")
     apiPackage.set("ru.tlearn.api")
     modelPackage.set("ru.tlearn.api.model")
     invokerPackage.set("ru.tlearn.api.invoker")
@@ -159,8 +163,6 @@ openApiGenerate {
 }
 
 tasks.named("jooqCodegen") {
-    dependsOn(tasks.named("flywayMigrate"))
-
     inputs.files(
         fileTree("src/main/resources/db/migration"),
     )

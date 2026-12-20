@@ -10,7 +10,7 @@ post:
       description: Слово, по которому отправляется ответ (из карточки).
       schema:
         type: integer
-        format: int64
+        format: int32
   requestBody:
     required: true
     content:

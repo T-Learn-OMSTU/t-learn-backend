@@ -23,14 +23,16 @@ properties:
     type: integer
     format: int32
     minimum: 1
-    maximum: 8
+    maximum: 6
     description: Текущий этап повторения (отображается в углу карточки)
     example: 3
   totalStages:
     type: integer
     format: int32
+    minimum: 1
+    maximum: 6
     description: Всего этапов повторения до статуса «выучено»
-    example: 8
+    example: 6
   penaltyStep:
     type: integer
     format: int32

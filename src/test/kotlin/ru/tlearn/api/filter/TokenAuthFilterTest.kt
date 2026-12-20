@@ -119,17 +119,6 @@ class TokenAuthFilterTest {
     }
 
     @Test
-    fun `does not authenticate when resolved user id is blank`() {
-        whenever(authService.resolveUserId(TOKEN)).thenReturn("   ")
-
-        val chain = performRequest("Bearer $TOKEN")
-
-        assertNull(SecurityContextHolder.getContext().authentication)
-        assertNotNull(chain.request)
-        verify(authService).resolveUserId(TOKEN)
-    }
-
-    @Test
     fun `keeps existing authentication and does not resolve token`() {
         val existingAuthentication = UsernamePasswordAuthenticationToken("existing-user", null, emptyList())
         SecurityContextHolder.setContext(
@@ -175,7 +164,7 @@ class TokenAuthFilterTest {
     private companion object {
         const val TOKEN = "opaque-token"
         const val UNKNOWN_TOKEN = "unknown-token"
-        const val USER_ID = "7"
+        const val USER_ID = 7
         const val REMOTE_ADDR = "203.0.113.7"
     }
 }

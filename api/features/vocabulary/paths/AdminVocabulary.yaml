@@ -10,7 +10,7 @@ patch:
       description: Идентификатор словаря
       schema:
         type: integer
-        format: int64
+        format: int32
       example: 1
   requestBody:
     required: true
@@ -55,7 +55,7 @@ delete:
       description: Идентификатор удаляемого словаря
       schema:
         type: integer
-        format: int64
+        format: int32
       example: 1
   responses:
     '204':
